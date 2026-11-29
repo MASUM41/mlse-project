@@ -1,10 +1,10 @@
 section,model,quant,lang,metric,value,machine,pass_fail,weights_gb,kv_pool_gb
-tokenizer,bert-multilingual,-,guj_Gujr,inflation_ratio_median,2.622844827586207,A,FAIL,,
-tokenizer,gpt2-bytelvl,-,guj_Gujr,inflation_ratio_median,11.238636363636363,A,FAIL,,
-tokenizer,mistral,-,guj_Gujr,inflation_ratio_median,8.769323671497585,A,FAIL,,
-tokenizer,qwen2.5,-,guj_Gujr,inflation_ratio_median,7.0,A,FAIL,,
-tokenizer,sarvam,-,guj_Gujr,inflation_ratio_median,1.3169856459330143,A,PASS,,
-tokenizer,xlm-roberta,-,guj_Gujr,inflation_ratio_median,1.5,A,PASS,,
+tokenizer,bert-multilingual,-,guj_Gujr,inflation_ratio_median,2.3623249299719893,A,FAIL,,
+tokenizer,gpt2-bytelvl,-,guj_Gujr,inflation_ratio_median,12.361706751666185,A,FAIL,,
+tokenizer,mistral,-,guj_Gujr,inflation_ratio_median,8.6893429225237,A,FAIL,,
+tokenizer,qwen2.5,-,guj_Gujr,inflation_ratio_median,6.877713874910137,A,FAIL,,
+tokenizer,sarvam,-,guj_Gujr,inflation_ratio_median,1.2201426024955437,A,PASS,,
+tokenizer,xlm-roberta,-,guj_Gujr,inflation_ratio_median,1.4190925353716053,A,PASS,,
 memory,qwen2.5-1.5b,bf16,eng_Latn,max_concurrency,5300.093670280612,A,n/a,3.08,17.02
 memory,qwen2.5-1.5b,bf16,guj_Gujr,max_concurrency,1141.558636675824,A,n/a,3.08,17.02
 memory,qwen2.5-1.5b,fp8,eng_Latn,max_concurrency,5779.655612244898,A,n/a,1.54,18.56
