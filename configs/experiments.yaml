@@ -1,0 +1,110 @@
+# =============================================================================
+# experiments.yaml
+# -----------------------------------------------------------------------------
+# Run configuration for gujarati-24gb. Prompt templates, decoding, data, GPUs.
+# Anything that must be held constant across the study lives here (section 13).
+# =============================================================================
+
+version: 1
+
+seed: 0
+decode:
+  temperature: 0.0            # greedy everywhere (quality + latency)
+  top_p: 1.0
+  # max_tokens is set per-task high enough that truncation < 1% (thresholds.yaml).
+  # Record actual truncation rate in every run manifest.
+  max_new_tokens: 512
+  repetition_penalty: 1.0
+
+# -----------------------------------------------------------------------------
+# Data (section 2). devtest = reported numbers; dev = few-shot + calibration.
+# -----------------------------------------------------------------------------
+data:
+  flores:
+    repo: "facebook/flores"   # gated -> needs HF_TOKEN + Agree to access
+    en: eng_Latn
+    gu: guj_Gujr
+    devtest_n: 1012
+    dev_n: 997
+    raw_dir: "data/raw/flores"
+    processed_dir: "data/processed/flores"
+  belebele:
+    repo: "facebook/belebele"
+    en: eng_Latn
+    gu: guj_Gujr
+    n: 900
+    raw_dir: "data/raw/belebele"
+  calibration:
+    source: "flores_dev"      # + optional CC-100 gu / Wikipedia
+    token_budget: 262144      # total tokens per calibration set (equal TOKENS, not sentences)
+    max_seq_tokens: 2048
+    seed: 0
+
+# -----------------------------------------------------------------------------
+# Exp 3 serving workload (section 5). Prompt template defined once, reused.
+# -----------------------------------------------------------------------------
+serving:
+  directions: ["en->gu", "gu->en"]
+  prompt_templates:
+    en->gu: "Translate the following English sentence into Gujarati.\n\nEnglish: {src}\nGujarati:"
+    gu->en: "Translate the following Gujarati sentence into English.\n\nGujarati: {src}\nEnglish:"
+  # Length-matched synthetic control: identical input/output token counts both langs,
+  # to separate "more tokens" from "different language" (section 5).
+  length_matched_control: true
+  length_matched_max_tokens: 128
+  vllm:
+    gpu_memory_utilization: 0.90
+    max_model_len: 4096
+    max_num_seqs: 256
+    dtype: "bfloat16"
+    enable_prefix_caching: false      # off for main study; separate ablation
+    kv_cache_dtype: "auto"            # fp8 as ablation
+    enforce_eager: false              # keep CUDA graphs on
+    host: "127.0.0.1"
+    port: 8000
+    endpoint: "/v1/completions"
+
+# -----------------------------------------------------------------------------
+# Exp 4 quality (section 6).
+# -----------------------------------------------------------------------------
+quality:
+  metrics: ["bpb", "chrf", "belebele"]
+  bpb:
+    datasets: ["flores_devtest_en", "flores_devtest_gu"]
+    normalize: "bytes"        # NEVER per-token across languages
+    add_bos_if_missing: true
+  chrf:
+    signature: "chrF++"
+    word_order: 2
+    shots: 3                  # few-shot drawn from flores dev
+    directions: ["en->gu", "gu->en"]
+    flag_wrong_script: true
+  belebele:
+    backend: "loglik"         # or "lm-eval"; log-lik of answer letter A-D
+    chance: 0.25
+
+# -----------------------------------------------------------------------------
+# Exp 5 calibration ablation (section 8).
+# -----------------------------------------------------------------------------
+calibration_ablation:
+  enabled: true
+  model: "qwen2.5-7b"
+  quant: "int4"
+  sets: ["calib_en", "calib_gu", "calib_mix"]
+  matched_unit: "tokens"      # equal token budget, NOT equal sentence count
+
+# -----------------------------------------------------------------------------
+# GPUs (section 1, 9).
+# -----------------------------------------------------------------------------
+gpus:
+  rtx_4090:
+    index: 0
+    vram_gb: 24
+    compute_capability: "8.9"
+    role: primary
+  rtx_5080:
+    index: 1
+    vram_gb: 16
+    compute_capability: "12.0"
+    role: secondary
+    enabled: false            # not installed yet (section 9)

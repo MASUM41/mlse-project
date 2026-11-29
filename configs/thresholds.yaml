@@ -1,0 +1,123 @@
+# =============================================================================
+# thresholds.yaml
+# -----------------------------------------------------------------------------
+# PASS/FAIL thresholds for gujarati-24gb.
+#
+# Per the protocol (section 0): these numbers are fixed BEFORE any grid run.
+# Do not edit them after seeing results. If a threshold must change, bump
+# `version` and record the reason in report/. Changing a threshold after the
+# fact invalidates the decision table.
+# =============================================================================
+
+version: 1
+frozen_at: "2026-11-30"        # date this file was committed (fill/confirm on freeze)
+frozen_rule: "written before Experiment 1; must not change after first grid run"
+
+# -----------------------------------------------------------------------------
+# The memory wall (section 1). This is the constraint we refuse to relax.
+# -----------------------------------------------------------------------------
+memory:
+  gpu_memory_utilization: 0.90        # SAME fraction on both cards
+  fixed_quantity: "fraction"          # one of: fraction | gb. Never change mid-project.
+  # Absolute GB implied by 0.90 (for the report); 4090 total ~24.56 GB usable.
+  implied_gb:
+    rtx_4090: 22.0
+    rtx_5080: 14.4
+  # HEADLESS REQUIREMENT: the 4090 must be run headless. If idle VRAM > 1.0 GB
+  # at launch, the run is INVALID for the memory/concurrency claims.
+  headless_max_idle_gb: 1.0
+  # Predicted vs vLLM-printed KV pool must agree within this fraction (sanity 10.3).
+  memory_model_tolerance: 0.10
+
+# -----------------------------------------------------------------------------
+# Experiment 3: serving latency (section 5). Per-sentence e2e is the user-facing
+# number. Curves are reported at the chosen concurrency N values.
+# -----------------------------------------------------------------------------
+latency:
+  concurrency_sweep: [1, 2, 4, 8, 16, 32, 64, 128]
+  decision_concurrency: [16, 64]      # N used in the decision table
+  warmup_requests: 20
+  measured_requests: 200
+  repeats: 3
+  # A config PASSES latency if p95 per-sentence e2e is under this at N users.
+  # BOTH languages must pass at the decision N for a config to serve both.
+  p95_e2e_seconds_max:
+    rtx_4090: 3.0
+    rtx_5080: 6.0
+  # Truncation confound control (section 5): if outputs hit max_tokens more
+  # often than this, the run is INVALID (fix max_tokens and rerun).
+  max_truncation_rate: 0.01            # <1%
+  # Knee definition: the concurrency at which p95 first exceeds p95_e2e_seconds_max
+  # OR preemptions/swaps first become non-zero. Reported per language.
+
+# -----------------------------------------------------------------------------
+# Experiment 4: quality (section 6). Per language, relative to that language's
+# BF16 baseline. PASS requires no metric to breach its ceiling.
+# -----------------------------------------------------------------------------
+quality:
+  # chrF++ (word_order=2), absolute points dropped vs BF16 baseline.
+  chrf_abs_drop_max:
+    eng_Latn: 2.0
+    guj_Gujr: 2.0
+  # chrF++ relative drop vs BF16 baseline (fraction).
+  chrf_rel_drop_max:
+    eng_Latn: 0.03
+    guj_Gujr: 0.05            # slightly looser: H4 predicts gu degrades more
+  # BPB (bits per byte) absolute increase vs BF16 baseline.
+  bpb_abs_increase_max:
+    eng_Latn: 0.05
+    guj_Gujr: 0.10
+  # Belebele accuracy: absolute points dropped vs BF16 baseline.
+  belebele_abs_drop_max:
+    eng_Latn: 0.03
+    guj_Gujr: 0.05
+  # Floor effect guard (section 6C): if Gujarati BF16 Belebele is this close to
+  # 25% chance, quantization damage cannot be measured on this task -> report
+  # floor effect and drop the metric for that size.
+  belebele_floor_margin: 0.05         # absolute above 0.25
+  # Wrong-script / untranslated output guard (section 6B). If exceeded, chrF
+  # numbers are flagged as contaminated and reported with the fraction.
+  max_wrong_script_rate: 0.05
+
+# -----------------------------------------------------------------------------
+# The headline falsifiable claim (H4). "Gujarati degrades more than English" is
+# supported ONLY if the 95% CI of (relative_drop_gu - relative_drop_en) excludes 0.
+# -----------------------------------------------------------------------------
+language_gap:
+  metric: chrf_rel_drop           # relative drop, per section 6 statistics
+  ci: 0.95
+  bootstrap_resamples: 5000
+  # Direction that supports H4: gu drop minus en drop > 0 (gu degrades more).
+  min_gap_to_claim_gu_worse: 0.0  # CI lower bound must be > 0
+  # Report the count of comparisons run, to guard multiple-comparison cherry-pick.
+  report_n_comparisons: true
+
+# -----------------------------------------------------------------------------
+# Hypotheses with pre-registered verdict rules (section 0). Each is falsifiable.
+# -----------------------------------------------------------------------------
+hypotheses:
+  H1_token_inflation:
+    claim: "mean n_tok_gu / n_tok_en > 2.0 for most tokenizers, with large spread"
+    pass_if: "median ratio across tokenizers > 2.0 AND (p95 - p5 of per-tokenizer means) > 0.5"
+  H2_kv_scaling:
+    claim: "gu requests use proportionally more KV; fewer fit concurrently"
+    pass_if: "predicted max_concurrency(gu) / max_concurrency(en) < 0.9 for >50% of configs"
+  H3_latency_scaling:
+    claim: "per-sentence latency worse for gu by ~token ratio at equal conditions"
+    pass_if: "observed_ratio / token_ratio in [0.7, 1.3] at concurrency 1"
+  H4_quant_degrades_gu_more:
+    claim: "relative quality drop larger for gu than en under quantization"
+    pass_if: "95% CI of (rel_drop_gu - rel_drop_en) excludes 0, direction gu worse"
+  H5_calibration_language:
+    claim: "English calibration hurts gu more than gu calibration does"
+    pass_if: "mean chrf_gu(calib_en) < mean chrf_gu(calib_gu), CI excludes 0"
+
+# -----------------------------------------------------------------------------
+# Sanity gates (section 10). These INVALIDATE a run, they do not pass/fail a
+# config. Fail fast.
+# -----------------------------------------------------------------------------
+sanity:
+  tokenizer_roundtrip_must_match: true          # decode(encode(gu)) == gu
+  bpB_english_expected_range: [0.6, 1.0]        # general text, decent model (10.4)
+  determinism_check: true                       # temp=0 twice -> identical (or logged)
+  quantization_sanity_max_bpb_jump: 0.20        # bf16 -> quant English BPB (10.6)

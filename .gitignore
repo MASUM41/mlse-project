@@ -1,0 +1,22 @@
+# data — downloaded, do not commit
+data/raw/
+data/processed/
+
+# results — regenerated from raw; keep raw/ append-only locally
+results/raw/
+logs/
+
+# model checkpoints
+models/
+*.safetensors
+*.gguf
+
+# env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# secrets
+.env
+*.token

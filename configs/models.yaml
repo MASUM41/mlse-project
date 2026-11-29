@@ -1,0 +1,102 @@
+# =============================================================================
+# models.yaml
+# -----------------------------------------------------------------------------
+# Model registry for gujarati-24gb.
+#
+# Primary family: Qwen2.5 (held tokenizer across sizes, Exp 4 grid).
+# Tokenizer survey (Exp 1): Qwen2.5, Gemma, Llama, Mistral, Sarvam/Indic, byte-level.
+#
+# NOTE (protocol): model ids/versions change fast. `verify_models.py` (later) or
+# the smoke test confirms each id resolves on the lab PC before a full run.
+# =============================================================================
+
+version: 1
+
+# -----------------------------------------------------------------------------
+# Primary grid family (Exp 4): one family, tokenizer held constant, size varies.
+# Pick 4 sizes for the grid; 0.5B is smoke-test / sanity floor only.
+# -----------------------------------------------------------------------------
+primary_family: qwen2.5
+
+grid_sizes:            # 4 sizes enter the quality grid
+  - qwen2.5-1.5b
+  - qwen2.5-3b
+  - qwen2.5-7b
+  - qwen2.5-14b
+
+smoke_test_model: qwen2.5-0.5b   # end-to-end harness validation only
+
+models:
+  qwen2.5-0.5b:
+    hf_id: "Qwen/Qwen2.5-0.5B"
+    family: qwen2.5
+    params_b: 0.49
+    role: smoke
+  qwen2.5-1.5b:
+    hf_id: "Qwen/Qwen2.5-1.5B"
+    family: qwen2.5
+    params_b: 1.54
+    role: grid
+  qwen2.5-3b:
+    hf_id: "Qwen/Qwen2.5-3B"
+    family: qwen2.5
+    params_b: 3.09
+    role: grid
+  qwen2.5-7b:
+    hf_id: "Qwen/Qwen2.5-7B"
+    family: qwen2.5
+    params_b: 7.62
+    role: grid
+  qwen2.5-14b:
+    hf_id: "Qwen/Qwen2.5-14B"
+    family: qwen2.5
+    params_b: 14.77
+    role: grid
+    note: "bf16 ~29.5 GB > 24 GB -> forced to quantize (planned finding)"
+
+# -----------------------------------------------------------------------------
+# Exp 1 tokenizer survey. `hf_id` is the tokenizer repo (may differ from model).
+# `kind`: bpe | sentencepiece | byte-level. Used only for reporting/context.
+# CHECK on lab PC: ids resolve; some Indic repos gate or move.
+# -----------------------------------------------------------------------------
+tokenizers:
+  - id: qwen2.5
+    hf_id: "Qwen/Qwen2.5-7B"
+    kind: bpe
+  - id: gemma
+    hf_id: "google/gemma-2-9b"
+    kind: sentencepiece
+  - id: llama3
+    hf_id: "meta-llama/Meta-Llama-3-8B"
+    kind: bpe
+    gated: true
+  - id: mistral
+    hf_id: "mistralai/Mistral-7B-v0.3"
+    kind: sentencepiece
+  - id: sarvam
+    hf_id: "sarvamai/sarvam-1"
+    kind: bpe
+    note: "CHECK availability; replace with another Indic tokenizer if gated"
+  - id: gpt2-bytelvl
+    hf_id: "gpt2"
+    kind: byte-level
+    note: "reference point: no Indic merges expected"
+
+# -----------------------------------------------------------------------------
+# Quantization levels (Exp 4). ONE library (llmcompressor) -> vLLM loads directly.
+# Do NOT mix GGUF/llama.cpp with vLLM in the same comparison.
+# -----------------------------------------------------------------------------
+quant_levels:
+  bf16:
+    method: none
+    bytes_per_param: 2
+  fp8:
+    method: fp8_dynamic         # W8A8-FP8; supported on Ada (8.9) + Blackwell
+    bytes_per_param: 1
+  int8:
+    method: int8_w8a16
+    bytes_per_param: 1
+  int4:
+    method: int4_w4a16_group128 # AWQ or GPTQ, group_size 128
+    bytes_per_param: 0.5
+    overhead_frac: 0.075        # scales/zero-points ~5-10% extra for group-wise 4-bit

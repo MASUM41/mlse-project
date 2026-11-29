@@ -1,0 +1,18 @@
+# =============================================================================
+# requirements-wsl.txt — GPU stack for WSL2 Ubuntu (Exp 2-6)
+# Install with Python 3.11 or 3.12 (NOT 3.13; vllm/flashinfer/triton wheels flaky).
+# =============================================================================
+vllm==0.34.0
+llmcompressor>=0.5
+transformers>=4.44
+datasets>=2.20
+sacrebleu>=2.4
+lm-eval>=0.4
+accelerate>=0.33
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pyyaml>=6.0
+huggingface_hub>=0.24
+aiohttp>=3.9

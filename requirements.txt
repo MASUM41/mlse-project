@@ -1,0 +1,18 @@
+# =============================================================================
+# requirements.txt  — native Windows CPU-side stack (Exp 1, stats, plots, notebooks)
+# GPU stack (torch/vllm/llmcompressor) lives in requirements-wsl.txt, run in WSL2.
+# =============================================================================
+# torch/transformers already present system-wide (torch 2.11.0+cu128, transformers 5.16.1)
+transformers>=4.44
+datasets>=2.20
+sacrebleu>=2.4
+accelerate>=0.33
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pyyaml>=6.0
+huggingface_hub>=0.24
+aiohttp>=3.9
+tqdm>=4.66
+jupyterlab>=4.0
