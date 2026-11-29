@@ -176,13 +176,36 @@ def write_manifest(name: str, manifest: dict[str, Any]) -> Path:
     return path
 
 
+def current_machine() -> str:
+    """Which machine this process is on: 'A' (4090) or 'B' (5090).
+
+    Set env MACHINE=A|B; defaults to A. Used to tag every raw row so the
+    decision table never mixes latency across machines (section 9).
+    """
+    return os.environ.get("MACHINE", "A").strip().upper() or "A"
+
+
+def latency_reportable() -> bool:
+    """Only machine A's latency numbers feed the study's claim (section 9)."""
+    return current_machine() == "A"
+
+
+def _tag_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    m = current_machine()
+    lr = latency_reportable()
+    for r in rows:
+        r.setdefault("machine", m)
+        r.setdefault("latency_reportable", lr)
+    return rows
+
+
 def write_raw_csv(name: str, rows: list[dict[str, Any]]) -> Path:
     """Append-only raw results (section 13: nothing hand-typed)."""
     import pandas as pd
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     path = RAW_DIR / f"{name}.csv"
-    pd.DataFrame(rows).to_csv(path, index=False)
+    pd.DataFrame(_tag_rows(list(rows))).to_csv(path, index=False)
     return path
 
 
