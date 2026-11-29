@@ -75,3 +75,4 @@ bash scripts/04_quality_grid.sh
 token from https://huggingface.co/settings/tokens, click "Agree to access" on the
 FLORES/Belebele dataset pages, then set it in your shell (`$env:HF_TOKEN` on
 Windows, `export HF_TOKEN` in WSL).
+.
