@@ -145,6 +145,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-sentences", type=int, default=None, help="debug subset")
     ap.add_argument("--config", default="experiments")
+    ap.add_argument("--data-dir", default=None, help="override processed data dir")
+    ap.add_argument("--tag", default="flores", help="corpus tag for output filenames")
     args = ap.parse_args()
 
     set_seed(0)
@@ -153,7 +155,10 @@ def main() -> None:
 
     from transformers import AutoTokenizer
 
-    processed = SRC.parent / exp_cfg["data"]["flores"]["processed_dir"]
+    processed = (
+        Path(args.data_dir) if args.data_dir
+        else SRC.parent / exp_cfg["data"]["flores"]["processed_dir"]
+    )
     pairs = load_parallel_texts(processed)
     print(f"loaded {len(pairs)} aligned en/gu pairs")
 
@@ -176,23 +181,24 @@ def main() -> None:
             f"bf={summ['byte_fallback_mean']:.2f}"
         )
 
-    write_raw_csv("tokenizers", all_rows)
+    write_raw_csv(f"tokenizers_{args.tag}", all_rows)
     # summary table
     import pandas as pd
 
     tbl_dir = SRC.parent / "results" / "tables"
     tbl_dir.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(summaries).to_csv(tbl_dir / "tokenizers_summary.csv", index=False)
+    pd.DataFrame(summaries).to_csv(tbl_dir / f"tokenizers_{args.tag}_summary.csv", index=False)
 
     man = build_manifest(
         "exp1_tokenizers",
+        corpus=args.tag,
         n_pairs=len(pairs),
         tokenizers=[s["tokenizer"] for s in summaries],
         max_sentences=args.max_sentences,
     )
-    write_manifest("exp1_tokenizers", man)
-    write_raw_json("exp1_summary", summaries)
-    print("wrote results/raw/tokenizers.csv and results/tables/tokenizers_summary.csv")
+    write_manifest(f"exp1_tokenizers_{args.tag}", man)
+    write_raw_json(f"exp1_summary_{args.tag}", summaries)
+    print(f"wrote results/raw/tokenizers_{args.tag}.csv and results/tables/tokenizers_{args.tag}_summary.csv")
 
 
 if __name__ == "__main__":
