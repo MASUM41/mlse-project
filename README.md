@@ -5,7 +5,7 @@ fine-tuned.** Pretrained models are downloaded, quantized (one-shot
 post-training), and measured.
 
 **Question.** On one GPU with a fixed memory budget, as model size shrinks and
-weights are quantized harder, what breaks first for Gujarati — memory, latency,
+weights are quantized harder, what breaks first for Gujarati   memory, latency,
 or quality? Is that different from English?
 
 ## Environment (this machine, verified)
@@ -16,7 +16,7 @@ or quality? Is that different from English?
 | CPU-side Python | native Windows, 3.13.15, torch 2.11.0+cu128, transformers 5.16.1 |
 | GPU-side Python | **WSL2 Ubuntu 26.04** (vLLM has no Windows wheel; WSL GPU passthrough works) |
 | vLLM | 0.34.0 (install in WSL2, Python 3.11/3.12) |
-| Secondary GPU | RTX 5080 16 GB — **not installed yet** (section 9 arithmetic-only) |
+| Secondary GPU | RTX 5080 16 GB   **not installed yet** (section 9 arithmetic-only) |
 
 ## Two hard constraints
 
@@ -53,7 +53,7 @@ bash scripts/02_download_data.sh
 python src/tokenizers_eval.py
 python src/memory.py
 
-# 4. serving benchmark (WSL2; launch vLLM first — script does it)
+# 4. serving benchmark (WSL2; launch vLLM first   script does it)
 bash scripts/03_serving.sh Qwen/Qwen2.5-7B qwen7b
 
 # 5. quantization + quality grid
@@ -65,7 +65,7 @@ bash scripts/04_quality_grid.sh
 
 - Every number traces to a file in `results/raw/` with a manifest in `logs/`.
 - Seeds, prompts, few-shot examples, thresholds, and package versions are in the repo.
-- Tables/figures are always regenerated from `results/raw/` — nothing hand-typed.
+- Tables/figures are always regenerated from `results/raw/`   nothing hand-typed.
 - Failures and dead ends (OOMs, kernel errors, broken quants) are part of the finding
   and go in `logs/` and the report.
 
