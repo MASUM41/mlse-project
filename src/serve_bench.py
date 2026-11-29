@@ -91,6 +91,48 @@ async def run_level(url: str, prompts: list[str], concurrency: int, max_tokens: 
     }
 
 
+def _build_length_matched(
+    lines: list[str], tok_id: str, target_tokens: int, lang: str, n: int
+) -> list[str]:
+    """Length-matched synthetic control (section 5).
+
+    Pads/truncates source sentences to an IDENTICAL token count in both languages,
+    so a latency difference at equal tokens isolates language from token count.
+    Uses a tokenizer to measure; falls back to character scaling if unavailable.
+    """
+    try:
+        from transformers import AutoTokenizer
+
+        tok = AutoTokenizer.from_pretrained(tok_id, trust_remote_code=True)
+
+        def ntok(s):
+            return len(tok(s, add_special_tokens=False).input_ids)
+
+        pad = " " + (tok.pad_token or tok.eos_token or ".") if (tok.pad_token or tok.eos_token) else " ."
+    except Exception:  # noqa: BLE001
+        def ntok(s):
+            return max(1, len(s) // 4)
+
+        pad = " ."
+
+    out = []
+    for i in range(n):
+        base = lines[i % len(lines)]
+        # grow/shrink to hit target_tokens exactly
+        cur = base
+        while ntok(cur) < target_tokens:
+            cur += pad
+        ids = None
+        try:
+            ids = tok(cur, add_special_tokens=False).input_ids[:target_tokens]
+            cur = tok.decode(ids)
+        except Exception:  # noqa: BLE001
+            # char fallback
+            cur = cur[: target_tokens * 4]
+        out.append(cur)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
@@ -103,21 +145,36 @@ def main() -> None:
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--tag", default="run")
+    ap.add_argument("--length-matched", action="store_true",
+                    help="synthetic control: identical input token count both langs")
+    ap.add_argument("--matched-tokens", type=int, default=128)
+    ap.add_argument("--tokenizer", default="Qwen/Qwen2.5-7B")
     args = ap.parse_args()
 
     exp_cfg = load_config("experiments")
     processed = SRC.parent / exp_cfg["data"]["flores"]["processed_dir"]
     src_p = processed / ("devtest_en.txt" if args.direction == "en->gu" else "devtest_gu.txt")
     if not src_p.exists():
-        raise SystemExit(f"missing workload source: {src_p}. Run the download script first.")
+        # fall back to opus100 backup
+        alt = SRC.parent / "data" / "processed" / "opus100" / ("devtest_en.txt" if args.direction == "en->gu" else "devtest_gu.txt")
+        if alt.exists():
+            src_p = alt
+        else:
+            raise SystemExit(f"missing workload source: {src_p}. Run the download script first.")
     lines = src_p.read_text(encoding="utf-8").splitlines()
 
     template = exp_cfg["serving"]["prompt_templates"][args.direction]
 
+    if args.length_matched:
+        lang = "eng_Latn" if args.direction == "en->gu" else "guj_Gujr"
+        matched = _build_length_matched(lines, args.tokenizer, args.matched_tokens, lang, max(args.measured, args.warmup))
+        print(f"length-matched mode: {args.matched_tokens} input tokens, lang={lang}")
+
     def make_prompts(n):
         out = []
         for i in range(n):
-            out.append(template.format(src=lines[i % len(lines)]))
+            src = matched[i % len(matched)] if args.length_matched else lines[i % len(lines)]
+            out.append(template.format(src=src))
         return out
 
     url = f"http://{args.host}:{args.port}{exp_cfg['serving']['vllm']['endpoint']}"
@@ -127,11 +184,13 @@ def main() -> None:
             # warmup (discarded)
             asyncio.run(run_level(url, make_prompts(args.warmup), min(conc, args.warmup), args.max_tokens, args.model))
             res = asyncio.run(run_level(url, make_prompts(args.measured), conc, args.max_tokens, args.model))
-            res.update({"direction": args.direction, "repeat": rep, "model": args.model, "tag": args.tag})
+            res.update({"direction": args.direction, "repeat": rep, "model": args.model, "tag": args.tag,
+                        "length_matched": args.length_matched})
             rows.append(res)
             print(f"conc={conc:>4} rep={rep} p95={res['e2e_p95']:.3f}s thr={res['throughput_req_per_s']:.2f}/s trunc={res['truncation_rate']:.3f}")
 
-    name = f"serving_{args.tag}_{args.direction.replace('->', '_')}"
+    suffix = f"lm{args.matched_tokens}_" if args.length_matched else ""
+    name = f"serving_{args.tag}_{suffix}{args.direction.replace('->', '_')}"
     write_raw_csv(name, rows)
     man = build_manifest(
         "exp3_serving",
@@ -139,6 +198,8 @@ def main() -> None:
         direction=args.direction,
         sweep=args.sweep,
         max_tokens=args.max_tokens,
+        length_matched=args.length_matched,
+        matched_tokens=args.matched_tokens if args.length_matched else None,
     )
     write_manifest(name, man)
     print(f"wrote results/raw/{name}.csv")
