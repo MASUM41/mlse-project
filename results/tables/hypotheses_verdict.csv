@@ -1,0 +1,3 @@
+hypothesis,status,detail
+H1,PASS,"{""median_of_tokenizer_medians"": 4.811422413793103, ""spread_p95_p5"": 9.655407463126865, ""per_tokenizer_median"": {""bert-multilingual"": 2.62, ""gpt2-bytelvl"": 11.24, ""mistral"": 8.77, ""qwen2.5"": 7.0, ""sarvam"": 1.32, ""xlm-roberta"": 1.5}}"
+H2,PASS,"{""fraction_below_0.9"": 1.0, ""min_ratio"": 0.215, ""max_ratio"": 0.215}"

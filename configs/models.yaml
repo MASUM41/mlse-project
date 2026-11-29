@@ -81,6 +81,14 @@ tokenizers:
     hf_id: "gpt2"
     kind: byte-level
     note: "reference point: no Indic merges expected"
+  - id: xlm-roberta
+    hf_id: "FacebookAI/xlm-roberta-base"
+    kind: sentencepiece
+    note: "ungated multilingual reference"
+  - id: bert-multilingual
+    hf_id: "google-bert/bert-base-multilingual-cased"
+    kind: wordpiece
+    note: "ungated multilingual reference"
 
 # -----------------------------------------------------------------------------
 # Quantization levels (Exp 4). ONE library (llmcompressor) -> vLLM loads directly.
