@@ -105,21 +105,78 @@ def parse_vllm_log(text: str) -> dict:
     return out
 
 
+def measured_token_lengths(tag: str = "opus100", tokenizer: str = "qwen2.5") -> dict:
+    """Read per-language token stats from Exp 1 raw CSV.
+
+    Returns {"eng_Latn": {...}, "guj_Gujr": {...}} with mean tokens/sentence
+    and tokens/char, so the memory model uses MEASURED counts, not placeholders.
+    """
+    import pandas as pd
+
+    path = SRC.parent / "results" / "raw" / f"tokenizers_{tag}.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found; run Exp 1 first")
+    df = pd.read_csv(path)
+    df = df[df.tokenizer == tokenizer]
+    out: dict = {}
+    for lang in ("eng_Latn", "guj_Gujr"):
+        sub = df[df.lang == lang]
+        out[lang] = {
+            "tok_per_sentence_mean": float(sub.n_tok.mean()),
+            "tok_per_char_mean": float(sub.tok_per_char.mean()),
+        }
+    return out
+
+
+def build_lengths(
+    measured: dict,
+    flores_sentence_chars: int = 200,
+    prompt_prefix_tokens: int = 25,
+    output_tokens_en: int = 40,
+) -> dict:
+    """Scale measured tok/char to a realistic FLORES-length prompt + fixed output.
+
+    FLORES devtest sentences average ~200 characters. Gujarati output needs more
+    tokens than English for the same content, so gu output scales by the measured
+    gu/en token ratio.
+    """
+    ratio_gu_en = measured["guj_Gujr"]["tok_per_char_mean"] / measured["eng_Latn"]["tok_per_char_mean"]
+    en_prompt = prompt_prefix_tokens + int(flores_sentence_chars * measured["eng_Latn"]["tok_per_char_mean"])
+    gu_prompt = prompt_prefix_tokens + int(flores_sentence_chars * measured["guj_Gujr"]["tok_per_char_mean"])
+    return {
+        "eng_Latn": {"prompt": en_prompt, "out": output_tokens_en},
+        "guj_Gujr": {"prompt": gu_prompt, "out": int(round(output_tokens_en * ratio_gu_en))},
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang-tokens", default=None, help="json {en:{prompt,out},gu:{prompt,out}}")
     ap.add_argument("--log", default=None, help="vLLM log file to parse for validation")
+    ap.add_argument("--tokenizer", default="qwen2.5", help="tokenizer for measured lengths")
+    ap.add_argument("--corpus-tag", default="opus100", help="Exp 1 tag to read")
+    ap.add_argument("--vram-gb", type=float, default=None, help="override budget (e.g. 32 for 5090)")
     args = ap.parse_args()
 
     exp_cfg = load_config("experiments")
     models_cfg = load_yaml(SRC.parent / "configs" / "models.yaml")
-    budget_gb = exp_cfg["gpus"]["rtx_4090"]["vram_gb"] * exp_cfg["serving"]["vllm"]["gpu_memory_utilization"]
+    vram = args.vram_gb if args.vram_gb else exp_cfg["gpus"]["rtx_4090"]["vram_gb"]
+    budget_gb = vram * exp_cfg["serving"]["vllm"]["gpu_memory_utilization"]
 
-    # Measured workload lengths (from Exp 1 / generation). Placeholder until filled.
+    # Measured workload lengths (from Exp 1). Fall back to placeholder if missing.
     if args.lang_tokens:
         lengths = json.loads(Path(args.lang_tokens).read_text())
+        length_source = "explicit"
     else:
-        lengths = {"eng_Latn": {"prompt": 20, "out": 40}, "guj_Gujr": {"prompt": 65, "out": 90}}
+        try:
+            measured = measured_token_lengths(args.corpus_tag, args.tokenizer)
+            lengths = build_lengths(measured)
+            length_source = f"measured:{args.corpus_tag}/{args.tokenizer}"
+            print(f"using measured lengths: {lengths}")
+        except Exception as e:  # noqa: BLE001
+            print(f"measured lengths unavailable ({e}); using placeholder", file=sys.stderr)
+            lengths = {"eng_Latn": {"prompt": 20, "out": 40}, "guj_Gujr": {"prompt": 65, "out": 90}}
+            length_source = "placeholder"
 
     rows = []
     for grid in models_cfg["grid_sizes"]:
@@ -145,12 +202,15 @@ def main() -> None:
                         "n_prompt_tok": L["prompt"],
                         "n_output_tok": L["out"],
                         "kv_bytes_per_token": kv_tok,
+                        "budget_gb": budget_gb,
                         **res,
                     }
                 )
 
     write_raw_csv("memory_model", rows)
-    man = build_manifest("exp2_memory", budget_gb=budget_gb, lengths=lengths)
+    man = build_manifest(
+        "exp2_memory", budget_gb=budget_gb, lengths=lengths, length_source=length_source
+    )
     write_manifest("exp2_memory", man)
 
     if args.log:
