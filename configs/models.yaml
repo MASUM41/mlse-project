@@ -89,6 +89,14 @@ tokenizers:
     hf_id: "google-bert/bert-base-multilingual-cased"
     kind: wordpiece
     note: "ungated multilingual reference"
+  - id: indicbert-v2
+    hf_id: "ai4bharat/IndicBERTv2-MLM-only"
+    kind: sentencepiece
+    note: "Indic-focused; ungated"
+  - id: phi3
+    hf_id: "microsoft/Phi-3-mini-4k-instruct"
+    kind: bpe
+    note: "ungated LLM reference"
 
 # -----------------------------------------------------------------------------
 # Quantization levels (Exp 4). ONE library (llmcompressor) -> vLLM loads directly.

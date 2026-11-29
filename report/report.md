@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-11-29T20:05:40.762531+00:00 from `results/raw/`._
+_Generated 2026-11-29T20:11:09.936018+00:00 from `results/raw/`._
 
 **Thresholds version 1** (frozen before results).
 
@@ -8,7 +8,7 @@ _Generated 2026-11-29T20:05:40.762531+00:00 from `results/raw/`._
 
 - GPU: ['NVIDIA GeForce RTX 4090']
 - Python 3.13.15, torch 2.11.0+cu128, transformers 5.16.1, vllm None
-- git 753639443a5597ebb4cbc37decc2d6ab78a44705
+- git 6d627b2f846549692330163ec76668c27431ef68
 
 ## Hypotheses (pre-registered)
 
@@ -82,12 +82,12 @@ _corpus: opus100_
 
 | section | model | quant | lang | metric | value | machine | pass_fail | weights_gb | kv_pool_gb |
 |---|---|---|---|---|---|---|---|---|---|
-| tokenizer | bert-multilingual | - | guj_Gujr | inflation_ratio_median | 2.623 | A | FAIL | nan | nan |
-| tokenizer | gpt2-bytelvl | - | guj_Gujr | inflation_ratio_median | 11.239 | A | FAIL | nan | nan |
-| tokenizer | mistral | - | guj_Gujr | inflation_ratio_median | 8.769 | A | FAIL | nan | nan |
-| tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 7.000 | A | FAIL | nan | nan |
-| tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.317 | A | PASS | nan | nan |
-| tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.500 | A | PASS | nan | nan |
+| tokenizer | bert-multilingual | - | guj_Gujr | inflation_ratio_median | 2.362 | A | FAIL | nan | nan |
+| tokenizer | gpt2-bytelvl | - | guj_Gujr | inflation_ratio_median | 12.362 | A | FAIL | nan | nan |
+| tokenizer | mistral | - | guj_Gujr | inflation_ratio_median | 8.689 | A | FAIL | nan | nan |
+| tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 6.878 | A | FAIL | nan | nan |
+| tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.220 | A | PASS | nan | nan |
+| tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.419 | A | PASS | nan | nan |
 | memory | qwen2.5-1.5b | bf16 | eng_Latn | max_concurrency | 5300.094 | A | nan | 3.080 | 17.020 |
 | memory | qwen2.5-1.5b | bf16 | guj_Gujr | max_concurrency | 1141.559 | A | nan | 3.080 | 17.020 |
 | memory | qwen2.5-1.5b | fp8 | eng_Latn | max_concurrency | 5779.656 | A | nan | 1.540 | 18.560 |

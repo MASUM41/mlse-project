@@ -1,3 +1,3 @@
 hypothesis,status,detail
-H1,PASS,"{""median_of_tokenizer_medians"": 4.620019402441063, ""spread_p95_p5"": 10.749898704228935, ""per_tokenizer_median"": {""bert-multilingual"": 2.36, ""gpt2-bytelvl"": 12.36, ""mistral"": 8.69, ""qwen2.5"": 6.88, ""sarvam"": 1.22, ""xlm-roberta"": 1.42}}"
+H1,PASS,"{""median_of_tokenizer_medians"": 4.620019402441063, ""spread_p95_p5"": 10.94909660675835, ""per_tokenizer_median"": {""bert-multilingual"": 2.36, ""gpt2-bytelvl"": 12.36, ""indicbert-v2"": 1.19, ""mistral"": 8.69, ""phi3"": 10.01, ""qwen2.5"": 6.88, ""sarvam"": 1.22, ""xlm-roberta"": 1.42}}"
 H2,PASS,"{""fraction_below_0.9"": 1.0, ""min_ratio"": 0.215, ""max_ratio"": 0.215}"
