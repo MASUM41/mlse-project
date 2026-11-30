@@ -266,9 +266,17 @@ class HFBackend:
             model, torch_dtype=dtype, trust_remote_code=True
         ).to(self.device).eval()
         self.pad_id = self.tok.pad_token_id if self.tok.pad_token_id is not None else (self.tok.eos_token_id or 0)
-        self.max_model_len = max_model_len
         self.token_budget = token_budget
         self.lm_head = self.model.get_output_embeddings()
+        # Clamp to the model's REAL context window, not the CLI value. Gujarati
+        # tokenizes ~7x English, so passages can silently exceed the true limit
+        # (e.g. gpt2=1024 vs --max-model-len 4096) and trigger a CUDA index
+        # assert. Capping here makes overflow a counted skip, not a crash.
+        cfg = getattr(self.model, "config", None)
+        real = getattr(cfg, "max_position_embeddings", None) or max_model_len
+        self.max_model_len = min(int(max_model_len), int(real))
+        if self.max_model_len < int(max_model_len):
+            print(f"  [hf] clamped max_model_len {max_model_len} -> {self.max_model_len} (model limit)")
 
     def _batches(self, seqs):
         """Length-sorted batches under a padded-token budget. Yields index lists."""
@@ -400,11 +408,13 @@ def run_bpb(be, texts: dict[str, list[str]], limit: int | None) -> dict:
             "bpb": sum(bits) / sum(nbytes),
             "n": len(keep),
             "skipped_too_long": len(lines) - len(keep),
+            "skip_rate": (len(lines) - len(keep)) / max(len(lines), 1),
             "tokens_per_byte": sum(len(s) - 1 for s in seqs) / sum(nbytes),
             "item_bits": bits,
             "item_bytes": nbytes,
         }
-        print(f"  bpb[{SHORT[lang]}] = {out[lang]['bpb']:.4f}  (n={len(keep)})")
+        print(f"  bpb[{SHORT[lang]}] = {out[lang]['bpb']:.4f}  (n={len(keep)}, "
+              f"skip={out[lang]['skip_rate']:.3f})")
     return out
 
 

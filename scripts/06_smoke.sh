@@ -25,6 +25,7 @@ gate "quality run wrote output" "[ -f $J ]"
 gate "Belebele en accuracy > 0.35 (scorer sees passage + options)" "pycheck belebele_acc $J 0.35"
 gate "Belebele no-letter-in-top-k < 5%" "pycheck belebele_letters $J 0.05"
 gate "English BPB plausible" "pycheck bpb_en $J"
+gate "Gujarati skip rate not lopsided vs English (H4 fairness)" "pycheck bpb_fair $J 0.10"
 
 echo "== 3. serving (concurrency 1 and 8, 40 requests)"
 LOG=logs/vllm_smoke.log

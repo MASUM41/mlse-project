@@ -18,13 +18,21 @@ sys.path.insert(0, str(SRC))
 
 def main(argv: list[str]) -> bool:
     kind, path = argv[0], argv[1]
-    if kind.startswith("belebele") or kind == "bpb_en":
+    if kind.startswith("belebele") or kind == "bpb_en" or kind == "bpb_fair":
         d = json.loads(Path(path).read_text(encoding="utf-8"))
         if kind == "belebele_acc":
             return d["belebele"]["eng_Latn"]["accuracy"] > float(argv[2])
         if kind == "belebele_letters":
             b = d["belebele"]["eng_Latn"]
             return b["no_letter_in_topk"] < float(argv[2]) * b["n"]
+        if kind == "bpb_fair":
+            # H4 fairness guard: Gujarati must not be skipped far more than English.
+            bpb = d.get("bpb", {})
+            gu = bpb.get("guj_Gujr", {}).get("skip_rate", 0.0)
+            en = bpb.get("eng_Latn", {}).get("skip_rate", 0.0)
+            max_gap = float(argv[2]) if len(argv) > 2 else 0.10
+            print(f"  bpb skip_rate en={en:.3f} gu={gu:.3f} gap={gu - en:.3f} (max {max_gap})")
+            return (gu - en) <= max_gap
         from utils import load_config
 
         lo, hi = load_config("thresholds")["sanity"]["bpB_english_expected_range"]

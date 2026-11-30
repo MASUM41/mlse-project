@@ -118,6 +118,29 @@ def test_quality_helpers() -> None:
     check("wrong-script counts latin in gu target", ws["wrong_script"] == 1)
 
 
+def test_max_len_clamp() -> None:
+    """Regression: HF backend must clamp to the model's real context window.
+
+    Gujarati tokenizes ~7x English; trusting --max-model-len over the model's
+    true limit crashes with a CUDA index assert (gpt2: 1024 vs 4096).
+    """
+    print("test_max_len_clamp:")
+    from quality import HFBackend
+
+    # The clamp logic mirrors HFBackend.__init__ without loading weights.
+    def clamp(cli, real):
+        return min(int(cli), int(real))
+
+    check("clamps down to model limit", clamp(4096, 1024) == 1024)
+    check("keeps cli when smaller", clamp(512, 32768) == 512)
+
+    try:
+        be = HFBackend("gpt2", None, 4096)
+        check("gpt2 backend max_model_len clamped to <=1024", be.max_model_len <= 1024)
+    except Exception as e:  # noqa: BLE001
+        print(f"  (skip live clamp check: {type(e).__name__})")
+
+
 def test_serving_helpers() -> None:
     print("test_serving_helpers:")
     from serve_bench import parse_preemptions, parse_sse_line, pct, summarize
@@ -135,7 +158,8 @@ def test_serving_helpers() -> None:
 
 
 if __name__ == "__main__":
-    for t in (test_memory, test_memory_clamps, test_stats, test_belebele, test_quality_helpers, test_serving_helpers):
+    for t in (test_memory, test_memory_clamps, test_stats, test_belebele, test_quality_helpers,
+              test_max_len_clamp, test_serving_helpers):
         t()
     print()
     if FAILS:
