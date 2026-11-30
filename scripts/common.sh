@@ -5,6 +5,15 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 VENV="${VENV:-$HOME/venvs/mlse}"
 if [ -f "$VENV/bin/activate" ]; then source "$VENV/bin/activate"; fi
+# No-sudo C toolchain (conda-forge gcc/ninja) for Triton JIT. See wsl_install_ctools.sh.
+CTOOLS="${CTOOLS:-$HOME/ctools/bin}"
+if [ -d "$CTOOLS" ]; then
+  export PATH="$CTOOLS:$PATH"
+  # conda-forge gcc is prefixed; expose plain cc/gcc for Triton's compiler probe.
+  export CC="${CC:-$CTOOLS/x86_64-conda-linux-gnu-gcc}"
+  export CXX="${CXX:-$CTOOLS/x86_64-conda-linux-gnu-g++}"
+  export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-$HOME/.triton/cache}"
+fi
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export HF_HUB_DISABLE_SYMLINKS_WARNING=1
 mkdir -p logs results/raw models

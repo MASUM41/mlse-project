@@ -175,9 +175,12 @@ async def run_level(base: str, endpoint: str, payloads: list[dict], concurrency:
 # ---------------------------------------------------------------------------
 # Workloads
 # ---------------------------------------------------------------------------
-def load_sources(direction: str) -> tuple[list[str], str]:
+def load_sources(direction: str, prefer: str | None = None) -> tuple[list[str], str]:
     src_lang = "en" if direction == "en->gu" else "gu"
-    for d in ("flores", "belebele_flores", "opus100"):
+    order = ("flores", "belebele_flores", "opus100")
+    if prefer:
+        order = (prefer,) + tuple(d for d in order if d != prefer)
+    for d in order:
         p = ROOT / "data" / "processed" / d / f"devtest_{src_lang}.txt"
         if p.exists():
             lines = [x for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
@@ -186,12 +189,66 @@ def load_sources(direction: str) -> tuple[list[str], str]:
     raise SystemExit(f"no source text for {direction}; run scripts/02_download_data.sh")
 
 
-def natural_payloads(model, lines, template, n, max_tokens) -> list[dict]:
-    return [{
-        "model": model, "prompt": template.format(src=lines[i % len(lines)]),
-        "max_tokens": max_tokens, "temperature": 0.0, "stop": ["\n"],
-        "stream": True, "stream_options": {"include_usage": True},
-    } for i in range(n)]
+SYS_TRANSLATE = ("You are a professional translator. Translate the user's sentence. "
+                 "Output only the translation, with no notes or explanations.")
+
+
+def natural_payloads(model, lines, template, n, max_tokens, stop_token_ids=None,
+                     tok=None, use_chat_template: bool = True,
+                     repetition_penalty: float = 1.1) -> list[dict]:
+    """Completion payloads. For instruct models, wrap the prompt in the chat
+    template (with a translator system prompt) so the model performs the task and
+    terminates; a raw prompt makes instruct models ramble -> ~100% truncation.
+    A small repetition penalty breaks the greedy loops tiny models fall into."""
+    apply_tmpl = None
+    if use_chat_template and tok is not None and getattr(tok, "chat_template", None):
+        def apply_tmpl(s):
+            return tok.apply_chat_template(
+                [{"role": "system", "content": SYS_TRANSLATE},
+                 {"role": "user", "content": s}],
+                tokenize=False, add_generation_prompt=True,
+            )
+    out = []
+    for i in range(n):
+        raw = template.format(src=lines[i % len(lines)])
+        prompt = apply_tmpl(raw) if apply_tmpl else raw
+        p = {
+            "model": model, "prompt": prompt,
+            "max_tokens": max_tokens, "temperature": 0.0, "stop": ["\n"],
+            "repetition_penalty": repetition_penalty,
+            "stream": True, "stream_options": {"include_usage": True},
+        }
+        if stop_token_ids:
+            p["stop_token_ids"] = stop_token_ids
+        out.append(p)
+    return out
+
+
+
+
+def _eos_ids(model_ref: str, tok_ref: str | None) -> list[int]:
+    """Model EOS/stop ids so generation terminates even without a newline."""
+    try:
+        from transformers import AutoTokenizer
+
+        t = AutoTokenizer.from_pretrained(tok_ref or model_ref, trust_remote_code=True)
+        ids = set()
+        for attr in ("eos_token_id", "eot_id", "im_end_id"):
+            v = getattr(t, attr, None)
+            if isinstance(v, int):
+                ids.add(v)
+        # chat-template end tokens
+        for name in ("<|im_end|>", "<|eot_id|>", "<|endoftext|>", "<|end|>"):
+            try:
+                tid = t.convert_tokens_to_ids(name)
+                if isinstance(tid, int) and tid >= 0:
+                    ids.add(tid)
+            except Exception:  # noqa: BLE001
+                pass
+        return sorted(ids)
+    except Exception:  # noqa: BLE001
+        return []
+
 
 
 def matched_payloads(model, lines, tok, n_in, n_out, n) -> list[dict]:
@@ -222,6 +279,8 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=vcfg["port"])
     ap.add_argument("--model", required=True, help="served model name")
     ap.add_argument("--tokenizer", default=None, help="for --length-matched (default --model)")
+    ap.add_argument("--input-source", default=None, choices=[None, "flores", "belebele_flores", "opus100"],
+                    help="prefer this corpus for prompts (smoke uses short opus100)")
     ap.add_argument("--direction", default="en->gu", choices=["en->gu", "gu->en"])
     ap.add_argument("--sweep", type=int, nargs="+", default=thr["concurrency_sweep"])
     ap.add_argument("--warmup", type=int, default=thr["warmup_requests"])
@@ -238,7 +297,7 @@ def main() -> None:
     ap.add_argument("--tag", default="run")
     args = ap.parse_args()
 
-    lines, source = load_sources(args.direction)
+    lines, source = load_sources(args.direction, prefer=args.input_source)
     base = f"http://{args.host}:{args.port}"
     endpoint = vcfg["endpoint"]
     n_total = args.warmup + args.measured
@@ -252,7 +311,14 @@ def main() -> None:
     else:
         cap = args.max_tokens or (768 if args.direction == "en->gu" else 256)
         template = exp_cfg["serving"]["prompt_templates"][args.direction]
-        payloads = natural_payloads(args.model, lines, template, n_total, cap)
+        eos = _eos_ids(args.model, args.tokenizer)
+        from transformers import AutoTokenizer
+
+        tok = AutoTokenizer.from_pretrained(args.tokenizer or args.model, trust_remote_code=True)
+        payloads = natural_payloads(args.model, lines, template, n_total, cap,
+                                    stop_token_ids=eos, tok=tok)
+        print(f"natural: max_tokens={cap}, stop_token_ids={eos}, "
+              f"chat_template={getattr(tok, 'chat_template', None) is not None}")
 
     p95_max = thr["p95_e2e_seconds_max"].get(args.gpu, float("inf"))
     rows, over = [], 0
