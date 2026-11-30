@@ -12,6 +12,16 @@ from typing import Sequence
 import numpy as np
 
 
+def _boot_means(x: np.ndarray, n_resamples: int, rng, chunk: int = 1000) -> np.ndarray:
+    """Vectorised bootstrap means, chunked to bound memory (n_resamples x n ints)."""
+    n = x.shape[0]
+    out = np.empty(n_resamples, dtype=float)
+    for a in range(0, n_resamples, chunk):
+        b = min(a + chunk, n_resamples)
+        out[a:b] = x[rng.integers(0, n, size=(b - a, n))].mean(axis=1)
+    return out
+
+
 @dataclass
 class CI:
     mean: float
@@ -42,10 +52,7 @@ def paired_bootstrap_ci(
     n = a.shape[0]
     rng = np.random.default_rng(seed)
     diff = b - a
-    diffs = np.empty(n_resamples, dtype=float)
-    for i in range(n_resamples):
-        idx = rng.integers(0, n, size=n)
-        diffs[i] = diff[idx].mean()
+    diffs = _boot_means(diff, n_resamples, rng)
     lo = float(np.percentile(diffs, (1 - ci) / 2 * 100))
     hi = float(np.percentile(diffs, (1 + ci) / 2 * 100))
     return CI(mean=float(diff.mean()), ci_low=lo, ci_high=hi, n=n)
@@ -82,11 +89,8 @@ def paired_bootstrap_gap(
     base_gu = float(np.asarray(baseline_gu, dtype=float).mean())
     base_en = float(np.asarray(baseline_en, dtype=float).mean())
     rng = np.random.default_rng(seed)
-    gaps = np.empty(n_resamples, dtype=float)
-    for i in range(n_resamples):
-        g = use_gu[rng.integers(0, use_gu.shape[0], use_gu.shape[0])].mean() * sign / base_gu
-        e = use_en[rng.integers(0, use_en.shape[0], use_en.shape[0])].mean() * sign / base_en
-        gaps[i] = g - e
+    gaps = (_boot_means(use_gu, n_resamples, rng) * sign / base_gu
+            - _boot_means(use_en, n_resamples, rng) * sign / base_en)
     lo = float(np.percentile(gaps, (1 - ci) / 2 * 100))
     hi = float(np.percentile(gaps, (1 + ci) / 2 * 100))
     return {

@@ -37,26 +37,16 @@ def main() -> None:
         raise SystemExit(f"unknown machine {machine}; expected one of {list(machines)}")
     cfg = machines[machine]
     models = cfg["models"]
-    quants = ["bf16", "fp8", "int8", "int4"]
+    quants = os.environ.get("QUANTS", "bf16 fp8 int8 int4").split()
 
     print(f"machine={machine} gpu={cfg['gpu']} vram={cfg['vram_gb']}GB latency_reportable={cfg['latency_reportable']}")
     print(f"models={models}")
     print(f"cells={len(models) * len(quants)}")
 
-    # model id lookup
-    models_cfg = load_config("models")
-    env = dict(os.environ, MACHINE=machine)
-
-    for m in models:
-        hf_id = models_cfg["models"][m]["hf_id"]
-        for q in quants:
-            out = f"quality_m{machine}_{m}_{q}"
-            cmd = [sys.executable, "-m", "src.quality", "--model", hf_id, "--quant", q,
-                   "--metrics", "bpb", "chrf", "belebele", "--out", out]
-            print("  ", " ".join(cmd))
-            if not args.dry_run:
-                subprocess.run(cmd, env=env, cwd=str(ROOT))
-
+    cmd = ["bash", "scripts/04_quality_grid.sh", *models]
+    print("  ", " ".join(cmd))
+    if not args.dry_run:
+        subprocess.run(cmd, env=dict(os.environ, MACHINE=machine), cwd=str(ROOT), check=False)
 
 if __name__ == "__main__":
     main()

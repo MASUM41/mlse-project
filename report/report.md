@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-11-29T20:11:09.936018+00:00 from `results/raw/`._
+_Generated 2026-11-30T14:07:55.468272+00:00 from `results/raw/`._
 
 **Thresholds version 1** (frozen before results).
 
@@ -8,7 +8,7 @@ _Generated 2026-11-29T20:11:09.936018+00:00 from `results/raw/`._
 
 - GPU: ['NVIDIA GeForce RTX 4090']
 - Python 3.13.15, torch 2.11.0+cu128, transformers 5.16.1, vllm None
-- git 6d627b2f846549692330163ec76668c27431ef68
+- git 791748d105d27ca9996d72f326417fde2af550b1
 
 ## Hypotheses (pre-registered)
 
@@ -16,116 +16,125 @@ _Generated 2026-11-29T20:11:09.936018+00:00 from `results/raw/`._
 |---|---|
 | H1 | PASS |
 | H2 | PASS |
+| H3 | NO_DATA |
+| H4 | NO_DATA |
+| H5 | NO_DATA |
 
-- **H3**: pending (needs GPU grid)
+- **H1** (PASS): `{"corpus": "belebele_flores", "median_of_tokenizer_medians": 8.689, "spread_p95_p5": 10.088, "per_tokenizer_median": {"gpt2-bytelvl": 12.36, "mistral": 8.69, "phi3": 10.01, "qwen2.5": 6.88, "sarvam": 1.22}, "excluded_roundtrip_failures": {"xlm-roberta": 105, "bert-multilingual": 352, "indicbert-v2": 488}}`
 
-- **H4**: pending (needs GPU grid)
+- **H2** (PASS): `{"fraction_below_0.9": 1.0, "min_ratio": 0.178, "max_ratio": 0.178, "note": "predicted ratio is identical in every config (it is the measured token ratio passed through arithmetic); the rule cannot fail. Treat measured serving concurrency (Exp 3 knee) as the real test."}`
 
-- **H5**: pending (needs GPU grid)
+- **H3** (NO_DATA): `{}`
+
+- **H4** (NO_DATA): `{"n_comparisons": 0}`
+
+- **H5** (NO_DATA): `{"have": []}`
 
 ## Experiment 1 — tokenizer inflation
 
-_corpus: opus100_
+_corpus: belebele_flores_
 
 | tokenizer | vocab_size | n_sentences | ratio_mean | ratio_median | ratio_p5 | ratio_p95 | byte_fallback_mean | roundtrip_failures |
 |---|---|---|---|---|---|---|---|---|
-| qwen2.5 | 151643 | 2000 | 7.501 | 7.000 | 1.200 | 14.000 | 0.731 | 0 |
-| mistral | 32768 | 2000 | 9.298 | 8.769 | 1.200 | 17.342 | 0.773 | 0 |
-| sarvam | 68096 | 2000 | 1.513 | 1.317 | 0.667 | 3.000 | 0.018 | 0 |
-| gpt2-bytelvl | 50257 | 2000 | 11.883 | 11.239 | 1.248 | 22.000 | 0.866 | 0 |
-| xlm-roberta | 250002 | 2000 | 1.786 | 1.500 | 1.000 | 3.500 | 0.025 | 2 |
-| bert-multilingual | 119547 | 2000 | 2.945 | 2.623 | 1.000 | 6.000 | 0.000 | 746 |
+| qwen2.5 | 151643 | 488 | 7.252 | 6.878 | 3.478 | 13.201 | 0.858 | 0 |
+| mistral | 32768 | 488 | 9.238 | 8.689 | 4.470 | 16.633 | 0.845 | 0 |
+| sarvam | 68096 | 488 | 1.294 | 1.220 | 0.632 | 2.388 | 0.030 | 0 |
+| gpt2-bytelvl | 50257 | 488 | 13.054 | 12.362 | 6.214 | 24.056 | 0.928 | 0 |
+| xlm-roberta | 250002 | 488 | 1.518 | 1.419 | 0.757 | 2.751 | 0.023 | 105 |
+| bert-multilingual | 119547 | 488 | 2.544 | 2.362 | 1.251 | 4.585 | 0.000 | 352 |
+| indicbert-v2 | 250000 | 488 | 1.247 | 1.186 | 0.607 | 2.194 | 0.000 | 488 |
+| phi3 | 32000 | 488 | 10.650 | 10.006 | 5.023 | 19.033 | 0.953 | 0 |
 
 
-> **Data-quality flag (sanity 10.2):** these tokenizers fail decode(encode(x))==x on Gujarati and their ratios should be treated as suspect: xlm-roberta (2), bert-multilingual (746).
+> **Data-quality flag (sanity 10.2):** these tokenizers fail decode(encode(x))==x on Gujarati and their ratios should be treated as suspect: xlm-roberta (105), bert-multilingual (352), indicbert-v2 (488).
 
-![token inflation](../figures/01_token_inflation_opus100.png)
+![token inflation](../figures/01_token_inflation_belebele_flores.png)
 
 ## Experiment 2 — memory model
 
 | model | quant | lang | weights_gb | kv_pool_gb | max_concurrency |
 |---|---|---|---|---|---|
-| qwen2.5-1.5b | bf16 | eng_Latn | 3.080 | 17.020 | 5300.094 |
-| qwen2.5-1.5b | bf16 | guj_Gujr | 3.080 | 17.020 | 1141.559 |
-| qwen2.5-1.5b | fp8 | eng_Latn | 1.540 | 18.560 | 5779.656 |
-| qwen2.5-1.5b | fp8 | guj_Gujr | 1.540 | 18.560 | 1244.849 |
-| qwen2.5-1.5b | int8 | eng_Latn | 1.540 | 18.560 | 5779.656 |
-| qwen2.5-1.5b | int8 | guj_Gujr | 1.540 | 18.560 | 1244.849 |
-| qwen2.5-1.5b | int4 | eng_Latn | 0.828 | 19.272 | 6001.453 |
-| qwen2.5-1.5b | int4 | guj_Gujr | 0.828 | 19.272 | 1292.621 |
-| qwen2.5-3b | bf16 | eng_Latn | 6.180 | 13.920 | 3371.466 |
-| qwen2.5-3b | bf16 | guj_Gujr | 6.180 | 13.920 | 726.162 |
-| qwen2.5-3b | fp8 | eng_Latn | 3.090 | 17.010 | 4119.873 |
-| qwen2.5-3b | fp8 | guj_Gujr | 3.090 | 17.010 | 887.357 |
-| qwen2.5-3b | int8 | eng_Latn | 3.090 | 17.010 | 4119.873 |
-| qwen2.5-3b | int8 | guj_Gujr | 3.090 | 17.010 | 887.357 |
-| qwen2.5-3b | int4 | eng_Latn | 1.661 | 18.439 | 4466.011 |
-| qwen2.5-3b | int4 | guj_Gujr | 1.661 | 18.439 | 961.910 |
-| qwen2.5-7b | bf16 | eng_Latn | 15.240 | 4.860 | 756.711 |
-| qwen2.5-7b | bf16 | guj_Gujr | 15.240 | 4.860 | 162.984 |
-| qwen2.5-7b | fp8 | eng_Latn | 7.620 | 12.480 | 1943.160 |
-| qwen2.5-7b | fp8 | guj_Gujr | 7.620 | 12.480 | 418.527 |
-| qwen2.5-7b | int8 | eng_Latn | 7.620 | 12.480 | 1943.160 |
-| qwen2.5-7b | int8 | guj_Gujr | 7.620 | 12.480 | 418.527 |
-| qwen2.5-7b | int4 | eng_Latn | 4.096 | 16.004 | 2491.893 |
-| qwen2.5-7b | int4 | guj_Gujr | 4.096 | 16.004 | 536.715 |
-| qwen2.5-14b | bf16 | eng_Latn | 29.540 | 0.000 | -428.699 |
-| qwen2.5-14b | bf16 | guj_Gujr | 29.540 | 0.000 | -92.335 |
-| qwen2.5-14b | fp8 | eng_Latn | 14.770 | 5.330 | 242.052 |
-| qwen2.5-14b | fp8 | guj_Gujr | 14.770 | 5.330 | 52.134 |
-| qwen2.5-14b | int8 | eng_Latn | 14.770 | 5.330 | 242.052 |
-| qwen2.5-14b | int8 | guj_Gujr | 14.770 | 5.330 | 52.134 |
-| qwen2.5-14b | int4 | eng_Latn | 7.939 | 12.161 | 552.274 |
-| qwen2.5-14b | int4 | guj_Gujr | 7.939 | 12.161 | 118.951 |
+| qwen2.5-1.5b | bf16 | eng_Latn | 3.080 | 18.601 | 256.000 |
+| qwen2.5-1.5b | bf16 | guj_Gujr | 3.080 | 18.601 | 256.000 |
+| qwen2.5-1.5b | fp8 | eng_Latn | 1.540 | 20.141 | 256.000 |
+| qwen2.5-1.5b | fp8 | guj_Gujr | 1.540 | 20.141 | 256.000 |
+| qwen2.5-1.5b | int8 | eng_Latn | 1.540 | 20.141 | 256.000 |
+| qwen2.5-1.5b | int8 | guj_Gujr | 1.540 | 20.141 | 256.000 |
+| qwen2.5-1.5b | int4 | eng_Latn | 0.828 | 20.854 | 256.000 |
+| qwen2.5-1.5b | int4 | guj_Gujr | 0.828 | 20.854 | 256.000 |
+| qwen2.5-3b | bf16 | eng_Latn | 6.180 | 15.501 | 256.000 |
+| qwen2.5-3b | bf16 | guj_Gujr | 6.180 | 15.501 | 256.000 |
+| qwen2.5-3b | fp8 | eng_Latn | 3.090 | 18.591 | 256.000 |
+| qwen2.5-3b | fp8 | guj_Gujr | 3.090 | 18.591 | 256.000 |
+| qwen2.5-3b | int8 | eng_Latn | 3.090 | 18.591 | 256.000 |
+| qwen2.5-3b | int8 | guj_Gujr | 3.090 | 18.591 | 256.000 |
+| qwen2.5-3b | int4 | eng_Latn | 1.661 | 20.021 | 256.000 |
+| qwen2.5-3b | int4 | guj_Gujr | 1.661 | 20.021 | 256.000 |
+| qwen2.5-7b | bf16 | eng_Latn | 15.240 | 6.441 | 256.000 |
+| qwen2.5-7b | bf16 | guj_Gujr | 15.240 | 6.441 | 188.159 |
+| qwen2.5-7b | fp8 | eng_Latn | 7.620 | 14.061 | 256.000 |
+| qwen2.5-7b | fp8 | guj_Gujr | 7.620 | 14.061 | 256.000 |
+| qwen2.5-7b | int8 | eng_Latn | 7.620 | 14.061 | 256.000 |
+| qwen2.5-7b | int8 | guj_Gujr | 7.620 | 14.061 | 256.000 |
+| qwen2.5-7b | int4 | eng_Latn | 4.096 | 17.586 | 256.000 |
+| qwen2.5-7b | int4 | guj_Gujr | 4.096 | 17.586 | 256.000 |
+| qwen2.5-14b | bf16 | eng_Latn | 29.540 | 0.000 | 0.000 |
+| qwen2.5-14b | bf16 | guj_Gujr | 29.540 | 0.000 | 0.000 |
+| qwen2.5-14b | fp8 | eng_Latn | 14.770 | 6.911 | 256.000 |
+| qwen2.5-14b | fp8 | guj_Gujr | 14.770 | 6.911 | 58.884 |
+| qwen2.5-14b | int8 | eng_Latn | 14.770 | 6.911 | 256.000 |
+| qwen2.5-14b | int8 | guj_Gujr | 14.770 | 6.911 | 58.884 |
+| qwen2.5-14b | int4 | eng_Latn | 7.939 | 13.743 | 256.000 |
+| qwen2.5-14b | int4 | guj_Gujr | 7.939 | 13.743 | 117.083 |
 
 ## Decision table (section 7)
 
-| section | model | quant | lang | metric | value | machine | pass_fail | weights_gb | kv_pool_gb |
-|---|---|---|---|---|---|---|---|---|---|
-| tokenizer | bert-multilingual | - | guj_Gujr | inflation_ratio_median | 2.362 | A | FAIL | nan | nan |
-| tokenizer | gpt2-bytelvl | - | guj_Gujr | inflation_ratio_median | 12.362 | A | FAIL | nan | nan |
-| tokenizer | mistral | - | guj_Gujr | inflation_ratio_median | 8.689 | A | FAIL | nan | nan |
-| tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 6.878 | A | FAIL | nan | nan |
-| tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.220 | A | PASS | nan | nan |
-| tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.419 | A | PASS | nan | nan |
-| memory | qwen2.5-1.5b | bf16 | eng_Latn | max_concurrency | 5300.094 | A | nan | 3.080 | 17.020 |
-| memory | qwen2.5-1.5b | bf16 | guj_Gujr | max_concurrency | 1141.559 | A | nan | 3.080 | 17.020 |
-| memory | qwen2.5-1.5b | fp8 | eng_Latn | max_concurrency | 5779.656 | A | nan | 1.540 | 18.560 |
-| memory | qwen2.5-1.5b | fp8 | guj_Gujr | max_concurrency | 1244.849 | A | nan | 1.540 | 18.560 |
-| memory | qwen2.5-1.5b | int8 | eng_Latn | max_concurrency | 5779.656 | A | nan | 1.540 | 18.560 |
-| memory | qwen2.5-1.5b | int8 | guj_Gujr | max_concurrency | 1244.849 | A | nan | 1.540 | 18.560 |
-| memory | qwen2.5-1.5b | int4 | eng_Latn | max_concurrency | 6001.453 | A | nan | 0.828 | 19.272 |
-| memory | qwen2.5-1.5b | int4 | guj_Gujr | max_concurrency | 1292.621 | A | nan | 0.828 | 19.272 |
-| memory | qwen2.5-3b | bf16 | eng_Latn | max_concurrency | 3371.466 | A | nan | 6.180 | 13.920 |
-| memory | qwen2.5-3b | bf16 | guj_Gujr | max_concurrency | 726.162 | A | nan | 6.180 | 13.920 |
-| memory | qwen2.5-3b | fp8 | eng_Latn | max_concurrency | 4119.873 | A | nan | 3.090 | 17.010 |
-| memory | qwen2.5-3b | fp8 | guj_Gujr | max_concurrency | 887.357 | A | nan | 3.090 | 17.010 |
-| memory | qwen2.5-3b | int8 | eng_Latn | max_concurrency | 4119.873 | A | nan | 3.090 | 17.010 |
-| memory | qwen2.5-3b | int8 | guj_Gujr | max_concurrency | 887.357 | A | nan | 3.090 | 17.010 |
-| memory | qwen2.5-3b | int4 | eng_Latn | max_concurrency | 4466.011 | A | nan | 1.661 | 18.439 |
-| memory | qwen2.5-3b | int4 | guj_Gujr | max_concurrency | 961.910 | A | nan | 1.661 | 18.439 |
-| memory | qwen2.5-7b | bf16 | eng_Latn | max_concurrency | 756.711 | A | nan | 15.240 | 4.860 |
-| memory | qwen2.5-7b | bf16 | guj_Gujr | max_concurrency | 162.984 | A | nan | 15.240 | 4.860 |
-| memory | qwen2.5-7b | fp8 | eng_Latn | max_concurrency | 1943.160 | A | nan | 7.620 | 12.480 |
-| memory | qwen2.5-7b | fp8 | guj_Gujr | max_concurrency | 418.527 | A | nan | 7.620 | 12.480 |
-| memory | qwen2.5-7b | int8 | eng_Latn | max_concurrency | 1943.160 | A | nan | 7.620 | 12.480 |
-| memory | qwen2.5-7b | int8 | guj_Gujr | max_concurrency | 418.527 | A | nan | 7.620 | 12.480 |
-| memory | qwen2.5-7b | int4 | eng_Latn | max_concurrency | 2491.893 | A | nan | 4.096 | 16.004 |
-| memory | qwen2.5-7b | int4 | guj_Gujr | max_concurrency | 536.715 | A | nan | 4.096 | 16.004 |
-| memory | qwen2.5-14b | bf16 | eng_Latn | max_concurrency | -428.699 | A | nan | 29.540 | 0.000 |
-| memory | qwen2.5-14b | bf16 | guj_Gujr | max_concurrency | -92.335 | A | nan | 29.540 | 0.000 |
-| memory | qwen2.5-14b | fp8 | eng_Latn | max_concurrency | 242.052 | A | nan | 14.770 | 5.330 |
-| memory | qwen2.5-14b | fp8 | guj_Gujr | max_concurrency | 52.134 | A | nan | 14.770 | 5.330 |
-| memory | qwen2.5-14b | int8 | eng_Latn | max_concurrency | 242.052 | A | nan | 14.770 | 5.330 |
-| memory | qwen2.5-14b | int8 | guj_Gujr | max_concurrency | 52.134 | A | nan | 14.770 | 5.330 |
-| memory | qwen2.5-14b | int4 | eng_Latn | max_concurrency | 552.274 | A | nan | 7.939 | 12.161 |
-| memory | qwen2.5-14b | int4 | guj_Gujr | max_concurrency | 118.951 | A | nan | 7.939 | 12.161 |
+### memory
 
+| section | model | quant | lang | metric | value | pass_fail | weights_gb | kv_pool_gb | binding | machine |
+|---|---|---|---|---|---|---|---|---|---|---|
+| memory | qwen2.5-1.5b | bf16 | eng_Latn | max_concurrency | 256.000 | PASS | 3.080 | 18.601 | scheduler | A |
+| memory | qwen2.5-1.5b | bf16 | guj_Gujr | max_concurrency | 256.000 | PASS | 3.080 | 18.601 | scheduler | A |
+| memory | qwen2.5-1.5b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | fp8 | guj_Gujr | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | int8 | guj_Gujr | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 0.828 | 20.854 | scheduler | A |
+| memory | qwen2.5-1.5b | int4 | guj_Gujr | max_concurrency | 256.000 | PASS | 0.828 | 20.854 | scheduler | A |
+| memory | qwen2.5-3b | bf16 | eng_Latn | max_concurrency | 256.000 | PASS | 6.180 | 15.501 | scheduler | A |
+| memory | qwen2.5-3b | bf16 | guj_Gujr | max_concurrency | 256.000 | PASS | 6.180 | 15.501 | scheduler | A |
+| memory | qwen2.5-3b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | fp8 | guj_Gujr | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | int8 | guj_Gujr | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 1.661 | 20.021 | scheduler | A |
+| memory | qwen2.5-3b | int4 | guj_Gujr | max_concurrency | 256.000 | PASS | 1.661 | 20.021 | scheduler | A |
+| memory | qwen2.5-7b | bf16 | eng_Latn | max_concurrency | 256.000 | PASS | 15.240 | 6.441 | scheduler | A |
+| memory | qwen2.5-7b | bf16 | guj_Gujr | max_concurrency | 188.159 | PASS | 15.240 | 6.441 | kv | A |
+| memory | qwen2.5-7b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | fp8 | guj_Gujr | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | int8 | guj_Gujr | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 4.096 | 17.586 | scheduler | A |
+| memory | qwen2.5-7b | int4 | guj_Gujr | max_concurrency | 256.000 | PASS | 4.096 | 17.586 | scheduler | A |
+| memory | qwen2.5-14b | bf16 | eng_Latn | max_concurrency | 0.000 | DOES_NOT_FIT | 29.540 | 0.000 | weights | A |
+| memory | qwen2.5-14b | bf16 | guj_Gujr | max_concurrency | 0.000 | DOES_NOT_FIT | 29.540 | 0.000 | weights | A |
+| memory | qwen2.5-14b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 14.770 | 6.911 | scheduler | A |
+| memory | qwen2.5-14b | fp8 | guj_Gujr | max_concurrency | 58.884 | PASS | 14.770 | 6.911 | kv | A |
+| memory | qwen2.5-14b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 14.770 | 6.911 | scheduler | A |
+| memory | qwen2.5-14b | int8 | guj_Gujr | max_concurrency | 58.884 | PASS | 14.770 | 6.911 | kv | A |
+| memory | qwen2.5-14b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 7.939 | 13.743 | scheduler | A |
+| memory | qwen2.5-14b | int4 | guj_Gujr | max_concurrency | 117.083 | PASS | 7.939 | 13.743 | kv | A |
 
-## Pending
+### tokenizer
 
-- Exp 3 serving (TTFT/TPOT/e2e, throughput, knee) — needs vLLM grid
-
-- Exp 4 quality (BPB, chrF++, Belebele w/ CIs) — needs GPU grid
-
-- Exp 5 calibration ablation — needs INT4 + larger calibration corpus
+| section | model | quant | lang | metric | value | pass_fail |
+|---|---|---|---|---|---|---|
+| tokenizer | bert-multilingual | - | guj_Gujr | inflation_ratio_median | 2.362 | FAIL |
+| tokenizer | gpt2-bytelvl | - | guj_Gujr | inflation_ratio_median | 12.362 | FAIL |
+| tokenizer | indicbert-v2 | - | guj_Gujr | inflation_ratio_median | 1.186 | PASS |
+| tokenizer | mistral | - | guj_Gujr | inflation_ratio_median | 8.689 | FAIL |
+| tokenizer | phi3 | - | guj_Gujr | inflation_ratio_median | 10.006 | FAIL |
+| tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 6.878 | FAIL |
+| tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.220 | PASS |
+| tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.419 | PASS |

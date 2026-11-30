@@ -1,0 +1,44 @@
+[
+  {
+    "hypothesis": "H1",
+    "status": "PASS",
+    "corpus": "belebele_flores",
+    "median_of_tokenizer_medians": 8.689,
+    "spread_p95_p5": 10.088,
+    "per_tokenizer_median": {
+      "gpt2-bytelvl": 12.36,
+      "mistral": 8.69,
+      "phi3": 10.01,
+      "qwen2.5": 6.88,
+      "sarvam": 1.22
+    },
+    "excluded_roundtrip_failures": {
+      "xlm-roberta": 105,
+      "bert-multilingual": 352,
+      "indicbert-v2": 488
+    }
+  },
+  {
+    "hypothesis": "H2",
+    "status": "PASS",
+    "fraction_below_0.9": 1.0,
+    "min_ratio": 0.178,
+    "max_ratio": 0.178,
+    "note": "predicted ratio is identical in every config (it is the measured token ratio passed through arithmetic); the rule cannot fail. Treat measured serving concurrency (Exp 3 knee) as the real test."
+  },
+  {
+    "hypothesis": "H3",
+    "status": "NO_DATA"
+  },
+  {
+    "hypothesis": "H4",
+    "status": "NO_DATA",
+    "comparisons": [],
+    "n_comparisons": 0
+  },
+  {
+    "hypothesis": "H5",
+    "status": "NO_DATA",
+    "have": []
+  }
+]

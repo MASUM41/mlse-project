@@ -88,19 +88,54 @@ def test_belebele() -> None:
     check("prompt ctx non-empty", len(format_prompt(it, with_choices=False)) > 0)
 
 
-def test_length_matched() -> None:
-    print("test_length_matched:")
-    # char-level fallback path (no tokenizer) should still return n items
-    from serve_bench import _build_length_matched
+def test_memory_clamps() -> None:
+    print("test_memory_clamps:")
+    from memory import budget_gb_for, predicted_concurrency
 
-    lines = ["hello world", "another sentence here"]
-    out = _build_length_matched(lines, "not-a-real-tokenizer-xyz", 32, "eng", 4)
-    check("returns n items", len(out) == 4)
-    check("items non-empty", all(len(x) > 0 for x in out))
+    kv = 2 * 48 * 8 * 128 * 2  # 14B-like
+    r = predicted_concurrency(21.6, 14.77, "bf16", kv, 100, 100, max_num_seqs=256)
+    check("14B bf16 does not fit -> 0 concurrency", r["max_concurrency"] == 0 and not r["fits"])
+    check("binding = weights", r["binding"] == "weights")
+    r = predicted_concurrency(21.6, 1.5, "int4", 2 * 28 * 2 * 128 * 2, 30, 30, max_num_seqs=256)
+    check("tiny model capped at max_num_seqs", r["max_concurrency"] == 256 and r["binding"] == "scheduler")
+    check("budget uses GiB (24 GiB x 0.9 > 21.6 GB)", abs(budget_gb_for(24, 0.9) - 23.19) < 0.01)
+
+
+def test_quality_helpers() -> None:
+    print("test_quality_helpers:")
+    from quality import belebele_prompt, clean_hyp, flag_wrong_script, max_tokens_for, pick_letter
+
+    it = {"passage": "PASSAGE", "question": "Q?", "choices": ["w", "x", "y", "z"], "answer_idx": 1}
+    p = belebele_prompt(it)
+    check("prompt has passage, question, all options, ends with Answer:",
+          "PASSAGE" in p and "Q?" in p and all(f"{L}. " in p for L in "ABCD") and p.endswith("Answer:"))
+    lid = {0: [10], 1: [11, 21], 2: [12], 3: [13]}
+    check("pick_letter argmax over letters", pick_letter({10: -3.0, 21: -1.0, 12: -2.0, 99: -0.1}, lid) == 1)
+    check("pick_letter -1 when no letter in top-k", pick_letter({99: -0.1}, lid) == -1)
+    check("max_tokens scales with reference", max_tokens_for(200) == 316 and max_tokens_for(10) == 31)
+    check("clean_hyp keeps first line", clean_hyp(" hello\nnext shot") == "hello")
+    ws = flag_wrong_script(["ગુજરાતી", "english text"], "guj_Gujr")
+    check("wrong-script counts latin in gu target", ws["wrong_script"] == 1)
+
+
+def test_serving_helpers() -> None:
+    print("test_serving_helpers:")
+    from serve_bench import parse_preemptions, parse_sse_line, pct, summarize
+
+    check("sse data line parsed", parse_sse_line('data: {"choices": [{"text": "a"}]}')["choices"][0]["text"] == "a")
+    check("sse [DONE] ignored", parse_sse_line("data: [DONE]") is None)
+    check("sse keepalive ignored", parse_sse_line(": ping") is None)
+    m = 'vllm:num_preemptions_total{model_name="x"} 3.0\nvllm:other 9\n'
+    check("preemptions parsed from /metrics", parse_preemptions(m) == 3.0)
+    check("pct nearest rank", pct([1, 2, 3, 4], 50) == 2 and pct([1, 2, 3, 4], 95) == 4)
+    res = [{"error": None, "e2e": 1.0, "ttft": 0.1, "tpot": 0.01, "n_output_tokens": 10,
+            "n_prompt_tokens": 5, "truncated": 0}, {"error": "boom"}]
+    s = summarize(res, 2.0, 4, 0.0)
+    check("summarize drops errors", s["n_errors"] == 1 and s["throughput_req_per_s"] == 0.5)
 
 
 if __name__ == "__main__":
-    for t in (test_memory, test_stats, test_belebele, test_length_matched):
+    for t in (test_memory, test_memory_clamps, test_stats, test_belebele, test_quality_helpers, test_serving_helpers):
         t()
     print()
     if FAILS:

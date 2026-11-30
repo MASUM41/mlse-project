@@ -53,13 +53,28 @@ bash scripts/02_download_data.sh
 python src/tokenizers_eval.py
 python src/memory.py
 
-# 4. serving benchmark (WSL2; launch vLLM first — script does it)
-bash scripts/03_serving.sh Qwen/Qwen2.5-7B qwen7b
+# 4. smoke test — every gate must PASS before any long run (WSL2, ~10 min)
+bash scripts/06_smoke.sh qwen2.5-1.5b
 
-# 5. quantization + quality grid
-python src/quantize.py --model Qwen/Qwen2.5-7B --method fp8 --out models/qwen2.5-7b-fp8
-bash scripts/04_quality_grid.sh
+# 5. INT4 calibration sets (Wikipedia en/gu, 128 x 2048 tokens each)
+python src/build_calibration.py
+
+# 6. quantize + quality grid (resumable; skips finished cells)
+QUANTS="bf16 fp8" bash scripts/04_quality_grid.sh qwen2.5-1.5b   # cheap first pass
+bash scripts/04_quality_grid.sh                                  # full grid
+
+# 7. serving per cell (needs the quantized checkpoint from step 6)
+bash scripts/03_serving.sh qwen2.5-7b bf16
+bash scripts/03_serving.sh qwen2.5-7b int4
+bash scripts/03_serving.sh qwen2.5-7b bf16 fp8    # FP8 KV-cache ablation
+
+# 8. calibration-language ablation (H5), then verdicts + report
+bash scripts/05_calibration.sh qwen2.5-7b
+python src/verdicts.py && python src/decision_table.py && python src/build_report.py
 ```
+
+Naming: serving tags and quality outputs both use `<size>_<quant>` (e.g.
+`qwen2.5-7b_int4`); the decision table joins on that.
 
 ## Reproducibility (section 13)
 

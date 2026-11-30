@@ -73,13 +73,14 @@ def main() -> None:
 
         verdicts = pd.read_csv(TABLES_DIR / "hypotheses_verdict.csv")
     parts.append(_md_table(verdicts[["hypothesis", "status"]] if verdicts is not None else None))
-    for h in ("H3", "H4", "H5"):
-        parts.append(f"- **{h}**: pending (needs GPU grid)\n")
+    if verdicts is not None:
+        for _, r in verdicts.iterrows():
+            parts.append(f"- **{r.hypothesis}** ({r.status}): `{str(r.detail)[:400]}`\n")
 
     # Tokenizer
     parts.append("## Experiment 1 — tokenizer inflation\n")
     summ = None
-    for tag in ("flores", "opus100"):
+    for tag in ("flores", "belebele_flores", "opus100"):
         p = TABLES_DIR / f"tokenizers_{tag}_summary.csv"
         if p.exists():
             import pandas as pd
@@ -97,7 +98,8 @@ def main() -> None:
                 f"decode(encode(x))==x on Gujarati and their ratios should be treated as "
                 f"suspect: {names}.\n"
             )
-    fig = FIGURES_DIR / "01_token_inflation_opus100.png"
+    fig = next((FIGURES_DIR / f"01_token_inflation_{t}.png" for t in ("flores", "belebele_flores", "opus100")
+                if (FIGURES_DIR / f"01_token_inflation_{t}.png").exists()), FIGURES_DIR / "missing.png")
     if fig.exists():
         parts.append(f"![token inflation](../figures/{fig.name})\n")
 
@@ -118,12 +120,14 @@ def main() -> None:
         import pandas as pd
 
         dt = pd.read_csv(TABLES_DIR / "decision_table.csv")
-    parts.append(_md_table(dt.head(40) if dt is not None else None))
-
-    parts.append("\n## Pending\n")
-    parts.append("- Exp 3 serving (TTFT/TPOT/e2e, throughput, knee) — needs vLLM grid\n")
-    parts.append("- Exp 4 quality (BPB, chrF++, Belebele w/ CIs) — needs GPU grid\n")
-    parts.append("- Exp 5 calibration ablation — needs INT4 + larger calibration corpus\n")
+    if dt is not None and not dt.empty:
+        for sec in ("summary", "quality", "serving", "memory", "tokenizer"):
+            sub = dt[dt.section == sec].dropna(axis=1, how="all")
+            if not sub.empty:
+                parts.append(f"### {sec}\n")
+                parts.append(_md_table(sub))
+    else:
+        parts.append("_pending_\n")
 
     out = REPORT_DIR / "report.md"
     out.write_text("\n".join(parts), encoding="utf-8")
