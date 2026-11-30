@@ -16,7 +16,14 @@ if [ -d "$CTOOLS" ]; then
 fi
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export HF_HUB_DISABLE_SYMLINKS_WARNING=1
-mkdir -p logs results/raw models
+mkdir -p logs results/raw
+# Quantized checkpoints are large (14B fp8 ~15GB). The project dir lives on the
+# Windows C: drive (~60GB free); the WSL filesystem has ~900GB. Put checkpoints
+# on the WSL disk by default, and symlink models/ -> there so the relative
+# "models/<size>-<quant>" paths in scripts keep working.
+MODELS_DIR="${MODELS_DIR:-$HOME/mlse-models}"
+mkdir -p "$MODELS_DIR"
+if [ ! -e models ]; then ln -sfn "$MODELS_DIR" models; fi
 NVSMI="$(command -v nvidia-smi || echo /usr/lib/wsl/lib/nvidia-smi)"
 
 # Refuse memory/latency work unless the GPU is idle (headless rule, thresholds.yaml).

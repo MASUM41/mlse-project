@@ -8,6 +8,7 @@ logs/
 
 # model checkpoints
 models/
+models
 *.safetensors
 *.gguf
 
