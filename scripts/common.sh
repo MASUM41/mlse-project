@@ -16,6 +16,10 @@ if [ -d "$CTOOLS" ]; then
 fi
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export HF_HUB_DISABLE_SYMLINKS_WARNING=1
+# Point HF/vLLM at the persistent cache populated by scripts/predownload.py,
+# and disable the Xet backend (it hangs on this network -> plain HTTPS works).
+export HF_HUB_CACHE="${HF_HUB_CACHE:-$HOME/hf-cache}"
+export HF_HUB_DISABLE_XET=1
 mkdir -p logs results/raw
 # Quantized checkpoints are large (14B fp8 ~15GB). The project dir lives on the
 # Windows C: drive (~60GB free); the WSL filesystem has ~900GB. Put checkpoints

@@ -332,7 +332,7 @@ def main() -> None:
             rows.append(res)
             print(f"conc={conc:>4} rep={rep} ttft95={res['ttft_p95']:.3f}s tpot50={res['tpot_p50'] * 1e3:.1f}ms "
                   f"e2e95={res['e2e_p95']:.3f}s thr={res['throughput_req_per_s']:.2f}/s "
-                  f"trunc={res['truncation_rate']:.3f} preempt={res['preemptions']:.0f}")
+                  f"trunc={res['truncation_rate']:.3f} preempt={res['preemptions']:.0f}", flush=True)
         lvl = [r for r in rows if r["concurrency"] == conc]
         if sum(r["truncation_rate"] for r in lvl) / len(lvl) > thr["max_truncation_rate"] and not args.length_matched:
             print(f"  WARNING truncation above {thr['max_truncation_rate']:.0%}: this level is INVALID per thresholds")
@@ -340,6 +340,10 @@ def main() -> None:
         if args.stop_on_knee and over >= 2:
             print(f"  knee passed (p95 > {p95_max}s twice); stopping sweep")
             break
+        # incremental write so a crash/interrupt never loses completed levels
+        _suffix = f"lm{args.matched_tokens}x{args.matched_output}_" if args.length_matched else ""
+        _name = f"serving_{args.tag}_{_suffix}{args.direction.replace('->', '_')}"
+        write_raw_csv(_name, rows)
 
     suffix = f"lm{args.matched_tokens}x{args.matched_output}_" if args.length_matched else ""
     name = f"serving_{args.tag}_{suffix}{args.direction.replace('->', '_')}"
