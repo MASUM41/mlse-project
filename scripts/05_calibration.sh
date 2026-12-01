@@ -6,9 +6,13 @@ source "$(dirname "$0")/common.sh"
 SIZE="${1:-qwen2.5-7b}"
 HF="$(hf_id "$SIZE")"
 
-# (Re)build calibration sets unless a full-budget set already exists.
-if ! python -c "import json, sys; r = json.load(open('data/processed/calib_report.json')); sys.exit(0 if r.get('tokens_per_set', 0) >= 131072 else 1)" 2>/dev/null; then
-  python src/build_calibration.py --tokenizer "$HF"
+# (Re)build calibration sets only if missing or REBUILD_CALIB=1.
+# Default: use the existing equal-token sets (avoids a Wikipedia download).
+if [ "${REBUILD_CALIB:-0}" = "1" ] || [ ! -f data/processed/calib_en.jsonl ] || [ ! -f data/processed/calib_gu.jsonl ] || [ ! -f data/processed/calib_mix.jsonl ]; then
+  echo "building calibration sets (source=${CALIB_SOURCE:-opus100})..."
+  python src/build_calibration.py --source "${CALIB_SOURCE:-opus100}" --tokenizer "$HF" || exit 1
+else
+  echo "using existing calibration sets: $(wc -l < data/processed/calib_en.jsonl) en / $(wc -l < data/processed/calib_gu.jsonl) gu / $(wc -l < data/processed/calib_mix.jsonl) mix"
 fi
 
 for SET in calib_en calib_gu calib_mix; do

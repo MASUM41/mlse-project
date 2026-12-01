@@ -28,11 +28,35 @@
   },
   {
     "hypothesis": "H3",
-    "status": "NO_DATA"
+    "status": "PASS",
+    "passed": "3/3",
+    "per_config": {
+      "qwen2.5-1.5b_bf16": {
+        "observed_latency_ratio": 6.757,
+        "output_token_ratio": 7.115,
+        "ratio_of_ratios": 0.95,
+        "pass": true
+      },
+      "qwen2.5-3b_bf16": {
+        "observed_latency_ratio": 7.055,
+        "output_token_ratio": 7.418,
+        "ratio_of_ratios": 0.951,
+        "pass": true
+      },
+      "qwen2.5-7b_bf16": {
+        "observed_latency_ratio": 5.939,
+        "output_token_ratio": 6.222,
+        "ratio_of_ratios": 0.955,
+        "pass": true
+      }
+    }
   },
   {
     "hypothesis": "H4",
-    "status": "NO_DATA",
+    "status": "FAIL",
+    "headline_metric": "chrf_rel_drop",
+    "supported": "0/9",
+    "n_comparisons": 18,
     "comparisons": [
       {
         "size": "qwen2.5-1.5b",
@@ -232,12 +256,22 @@
         "n_resamples": 5000,
         "ci": 0.95
       }
-    ],
-    "n_comparisons": 18
+    ]
   },
   {
     "hypothesis": "H5",
-    "status": "NO_DATA",
-    "have": []
+    "metric": "belebele_gu_accuracy",
+    "calib_gu_minus_calib_en": {
+      "mean": 0.034444444444444444,
+      "ci_low": 0.0044444444444444444,
+      "ci_high": 0.06555555555555556,
+      "n": 900
+    },
+    "status": "PASS",
+    "bpb_gu": {
+      "calib_en": 1.0219964056283088,
+      "calib_gu": 0.9286648803026502,
+      "gu_better": true
+    }
   }
 ]

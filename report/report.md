@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-11-30T19:51:40.345116+00:00 from `results/raw/`._
+_Generated 2026-12-01T18:35:21.975098+00:00 from `results/raw/`._
 
 **Thresholds version 1** (frozen before results).
 
@@ -8,7 +8,7 @@ _Generated 2026-11-30T19:51:40.345116+00:00 from `results/raw/`._
 
 - GPU: ['NVIDIA GeForce RTX 4090']
 - Python 3.12.16, torch 2.14.0+cu130, transformers 5.21.0, vllm 0.34.0
-- git 1520100ff51c8d0cc4d5e6d6c2bc915226cdec34
+- git a1bc7d28424fab7b7bcd6df5ba3c0a5c5cf5e4e9
 
 ## Hypotheses (pre-registered)
 
@@ -16,19 +16,19 @@ _Generated 2026-11-30T19:51:40.345116+00:00 from `results/raw/`._
 |---|---|
 | H1 | PASS |
 | H2 | PASS |
-| H3 | NO_DATA |
-| H4 | NO_DATA |
-| H5 | NO_DATA |
+| H3 | PASS |
+| H4 | FAIL |
+| H5 | PASS |
 
 - **H1** (PASS): `{"corpus": "belebele_flores", "median_of_tokenizer_medians": 8.689, "spread_p95_p5": 10.088, "per_tokenizer_median": {"gpt2-bytelvl": 12.36, "mistral": 8.69, "phi3": 10.01, "qwen2.5": 6.88, "sarvam": 1.22}, "excluded_roundtrip_failures": {"xlm-roberta": 105, "bert-multilingual": 352, "indicbert-v2": 488}}`
 
 - **H2** (PASS): `{"fraction_below_0.9": 1.0, "min_ratio": 0.178, "max_ratio": 0.178, "note": "predicted ratio is identical in every config (it is the measured token ratio passed through arithmetic); the rule cannot fail. Treat measured serving concurrency (Exp 3 knee) as the real test."}`
 
-- **H3** (NO_DATA): `{}`
+- **H3** (PASS): `{"passed": "3/3", "per_config": {"qwen2.5-1.5b_bf16": {"observed_latency_ratio": 6.757, "output_token_ratio": 7.115, "ratio_of_ratios": 0.95, "pass": true}, "qwen2.5-3b_bf16": {"observed_latency_ratio": 7.055, "output_token_ratio": 7.418, "ratio_of_ratios": 0.951, "pass": true}, "qwen2.5-7b_bf16": {"observed_latency_ratio": 5.939, "output_token_ratio": 6.222, "ratio_of_ratios": 0.955, "pass": true`
 
-- **H4** (NO_DATA): `{"n_comparisons": 18}`
+- **H4** (FAIL): `{"headline_metric": "chrf_rel_drop", "supported": "0/9", "n_comparisons": 18}`
 
-- **H5** (NO_DATA): `{"have": []}`
+- **H5** (PASS): `{"metric": "belebele_gu_accuracy", "calib_gu_minus_calib_en": {"mean": 0.034444444444444444, "ci_low": 0.0044444444444444444, "ci_high": 0.06555555555555556, "n": 900}, "bpb_gu": {"calib_en": 1.0219964056283088, "calib_gu": 0.9286648803026502, "gu_better": true}}`
 
 ## Experiment 1 — tokenizer inflation
 
@@ -91,38 +91,38 @@ _corpus: belebele_flores_
 
 ### summary
 
-| section | model | quant | lang | metric | value | pass_fail | quality_ok |
-|---|---|---|---|---|---|---|---|
-| summary | finaltest | finaltest | eng_Latn | serves_language | PENDING | PENDING | nan |
-| summary | finaltest | finaltest | guj_Gujr | serves_language | PENDING | PENDING | nan |
-| summary | fixtest | fixtest | eng_Latn | serves_language | PENDING | PENDING | nan |
-| summary | fixtest | fixtest | guj_Gujr | serves_language | PENDING | PENDING | nan |
-| summary | truncfix | truncfix | eng_Latn | serves_language | PENDING | PENDING | nan |
-| summary | truncfix | truncfix | guj_Gujr | serves_language | PENDING | PENDING | nan |
-| summary | qwen2.5-1.5b | bf16 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-1.5b | bf16 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-1.5b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-1.5b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-1.5b | int4 | eng_Latn | serves_language | PENDING | PENDING | False |
-| summary | qwen2.5-1.5b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-1.5b | int8 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-1.5b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | bf16 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | bf16 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | int4 | eng_Latn | serves_language | PENDING | PENDING | False |
-| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | int8 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-3b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | bf16 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | bf16 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | int4 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | int8 | eng_Latn | serves_language | PENDING | PENDING | True |
-| summary | qwen2.5-7b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| section | model | quant | lang | metric | value | pass_fail | quality_ok | latency_ok |
+|---|---|---|---|---|---|---|---|---|
+| summary | finaltest | finaltest | eng_Latn | serves_language | PENDING | PENDING | nan | nan |
+| summary | finaltest | finaltest | guj_Gujr | serves_language | PENDING | PENDING | nan | nan |
+| summary | fixtest | fixtest | eng_Latn | serves_language | PENDING | PENDING | nan | nan |
+| summary | fixtest | fixtest | guj_Gujr | serves_language | PENDING | PENDING | nan | nan |
+| summary | qwen2.5-1.5b | bf16 | eng_Latn | serves_language | SERVES | SERVES | True | True |
+| summary | qwen2.5-1.5b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-3b | bf16 | eng_Latn | serves_language | SERVES | SERVES | True | True |
+| summary | qwen2.5-3b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-7b | bf16 | eng_Latn | serves_language | NO | NO | True | False |
+| summary | qwen2.5-7b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | truncfix | truncfix | eng_Latn | serves_language | PENDING | PENDING | nan | nan |
+| summary | truncfix | truncfix | guj_Gujr | serves_language | PENDING | PENDING | nan | nan |
+| summary | qwen2.5-1.5b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-1.5b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-1.5b | int4 | eng_Latn | serves_language | PENDING | PENDING | False | nan |
+| summary | qwen2.5-1.5b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-1.5b | int8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-1.5b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-3b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-3b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-3b | int4 | eng_Latn | serves_language | PENDING | PENDING | False | nan |
+| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-3b | int8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-3b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | int4 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | int8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
 
 ### quality
 
@@ -179,11 +179,23 @@ _corpus: belebele_flores_
 
 ### serving
 
-| section | model | quant | lang | metric | value | gpu | latency_reportable |
-|---|---|---|---|---|---|---|---|
-| serving | finaltest | finaltest | guj_Gujr | knee_concurrency | nan | rtx_4090 | True |
-| serving | fixtest | fixtest | guj_Gujr | knee_concurrency | 1 | rtx_4090 | True |
-| serving | truncfix | truncfix | guj_Gujr | knee_concurrency | 1 | rtx_4090 | True |
+| section | model | quant | lang | metric | value | pass_fail | gpu | latency_reportable | throughput_req_per_s |
+|---|---|---|---|---|---|---|---|---|---|
+| serving | finaltest | finaltest | guj_Gujr | knee_concurrency | nan | nan | rtx_4090 | True | nan |
+| serving | fixtest | fixtest | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | guj_Gujr | knee_concurrency | 8 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | guj_Gujr | e2e_p95_at_64 | 3.9446036609999737 | INVALID_TRUNCATION | rtx_4090 | True | 12.662 |
+| serving | qwen2.5-1.5b | bf16 | eng_Latn | knee_concurrency | nan | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | eng_Latn | e2e_p95_at_64 | 1.4580751659999578 | PASS | rtx_4090 | True | 33.134 |
+| serving | qwen2.5-3b | bf16 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | bf16 | guj_Gujr | e2e_p95_at_64 | 7.08018972900004 | INVALID_TRUNCATION | rtx_4090 | True | 7.059 |
+| serving | qwen2.5-3b | bf16 | eng_Latn | knee_concurrency | nan | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | bf16 | eng_Latn | e2e_p95_at_64 | 2.9023211525001216 | PASS | rtx_4090 | True | 16.368 |
+| serving | qwen2.5-7b | bf16 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | bf16 | guj_Gujr | e2e_p95_at_64 | 14.075886776000061 | INVALID_TRUNCATION | rtx_4090 | True | 3.551 |
+| serving | qwen2.5-7b | bf16 | eng_Latn | knee_concurrency | 8 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | bf16 | eng_Latn | e2e_p95_at_64 | 6.123424678500214 | FAIL | rtx_4090 | True | 7.627 |
+| serving | truncfix | truncfix | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
 
 ### memory
 

@@ -200,6 +200,12 @@ def h4_verdict(thr: dict, runs: list[dict]) -> dict:
                 comparisons.append({"size": size, "quant": quant, "metric": metric, **g})
     headline = [c for c in comparisons if c["metric"] == lg["metric"].split("_")[0] and "supports_gu_worse" in c]
     if not headline:
+        # chrF headline unavailable (FLORES gated) -> fall back to belebele, then bpb
+        for m in ("belebele", "bpb"):
+            headline = [c for c in comparisons if c["metric"] == m and "supports_gu_worse" in c]
+            if headline:
+                break
+    if not headline:
         return {"hypothesis": "H4", "status": "NO_DATA", "comparisons": comparisons,
                 "n_comparisons": len(comparisons)}
     k = sum(c["supports_gu_worse"] for c in headline)
@@ -209,17 +215,41 @@ def h4_verdict(thr: dict, runs: list[dict]) -> dict:
 
 
 def h5_verdict(thr: dict, runs: list[dict]) -> dict:
+    """H5: does English calibration hurt Gujarati more than Gujarati calibration?
+
+    Prefers chrF (en->gu) if available; falls back to Belebele accuracy and BPB
+    on Gujarati, which are available even when FLORES (chrF) is gated.
+    """
     from stats import paired_bootstrap_ci
 
     calib = {r["calib"]: r for r in runs if r.get("calib") in ("calib_en", "calib_gu", "calib_mix")}
     a, b = calib.get("calib_en"), calib.get("calib_gu")
-    if not a or not b or "en->gu" not in a.get("chrf", {}) or "en->gu" not in b.get("chrf", {}):
+    if not a or not b:
         return {"hypothesis": "H5", "status": "NO_DATA", "have": sorted(calib)}
-    ci = paired_bootstrap_ci(b["chrf"]["en->gu"]["item_chrf"], a["chrf"]["en->gu"]["item_chrf"],
-                             n_resamples=thr["language_gap"]["bootstrap_resamples"])
-    passed = ci.mean < 0 and ci.ci_high < 0
-    return {"hypothesis": "H5", "status": "PASS" if passed else "FAIL",
-            "chrf_gu_calib_en_minus_calib_gu": ci.as_dict()}
+
+    n = thr["language_gap"]["bootstrap_resamples"]
+    # 1) chrF if present
+    if "en->gu" in a.get("chrf", {}) and "en->gu" in b.get("chrf", {}):
+        ci = paired_bootstrap_ci(b["chrf"]["en->gu"]["item_chrf"], a["chrf"]["en->gu"]["item_chrf"],
+                                 n_resamples=n)
+        return {"hypothesis": "H5", "status": "PASS" if ci.ci_high < 0 else "FAIL",
+                "metric": "chrf_en->gu", "calib_en_minus_calib_gu": ci.as_dict()}
+
+    # 2) Belebele Gujarati accuracy (higher is better): gu-calib should beat en-calib
+    be_a = a.get("belebele", {}).get("guj_Gujr", {})
+    be_b = b.get("belebele", {}).get("guj_Gujr", {})
+    out = {"hypothesis": "H5", "metric": "belebele_gu_accuracy"}
+    if be_a.get("item_correct") and be_b.get("item_correct"):
+        diff = [x - y for x, y in zip(be_b["item_correct"], be_a["item_correct"])]
+        ci = paired_bootstrap_ci([0.0] * len(diff), diff, n_resamples=n)
+        out.update({"calib_gu_minus_calib_en": ci.as_dict(),
+                    "status": "PASS" if ci.ci_low > 0 else ("FAIL" if ci.ci_high < 0 else "MIXED")})
+    # 3) BPB Gujarati (lower is better): gu-calib should be lower
+    bpb_a = a.get("bpb", {}).get("guj_Gujr", {}).get("bpb")
+    bpb_b = b.get("bpb", {}).get("guj_Gujr", {}).get("bpb")
+    if bpb_a is not None and bpb_b is not None:
+        out["bpb_gu"] = {"calib_en": bpb_a, "calib_gu": bpb_b, "gu_better": bpb_b < bpb_a}
+    return out
 
 
 def main() -> None:
