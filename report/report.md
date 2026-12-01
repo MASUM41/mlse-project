@@ -1,14 +1,14 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-11-30T14:07:55.468272+00:00 from `results/raw/`._
+_Generated 2026-11-30T19:51:40.345116+00:00 from `results/raw/`._
 
 **Thresholds version 1** (frozen before results).
 
 ## Environment
 
 - GPU: ['NVIDIA GeForce RTX 4090']
-- Python 3.13.15, torch 2.11.0+cu128, transformers 5.16.1, vllm None
-- git 791748d105d27ca9996d72f326417fde2af550b1
+- Python 3.12.16, torch 2.14.0+cu130, transformers 5.21.0, vllm 0.34.0
+- git 1520100ff51c8d0cc4d5e6d6c2bc915226cdec34
 
 ## Hypotheses (pre-registered)
 
@@ -26,7 +26,7 @@ _Generated 2026-11-30T14:07:55.468272+00:00 from `results/raw/`._
 
 - **H3** (NO_DATA): `{}`
 
-- **H4** (NO_DATA): `{"n_comparisons": 0}`
+- **H4** (NO_DATA): `{"n_comparisons": 18}`
 
 - **H5** (NO_DATA): `{"have": []}`
 
@@ -89,52 +89,148 @@ _corpus: belebele_flores_
 
 ## Decision table (section 7)
 
+### summary
+
+| section | model | quant | lang | metric | value | pass_fail | quality_ok |
+|---|---|---|---|---|---|---|---|
+| summary | finaltest | finaltest | eng_Latn | serves_language | PENDING | PENDING | nan |
+| summary | finaltest | finaltest | guj_Gujr | serves_language | PENDING | PENDING | nan |
+| summary | fixtest | fixtest | eng_Latn | serves_language | PENDING | PENDING | nan |
+| summary | fixtest | fixtest | guj_Gujr | serves_language | PENDING | PENDING | nan |
+| summary | truncfix | truncfix | eng_Latn | serves_language | PENDING | PENDING | nan |
+| summary | truncfix | truncfix | guj_Gujr | serves_language | PENDING | PENDING | nan |
+| summary | qwen2.5-1.5b | bf16 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-1.5b | bf16 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-1.5b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-1.5b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-1.5b | int4 | eng_Latn | serves_language | PENDING | PENDING | False |
+| summary | qwen2.5-1.5b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-1.5b | int8 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-1.5b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | bf16 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | bf16 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | int4 | eng_Latn | serves_language | PENDING | PENDING | False |
+| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | int8 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-3b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | bf16 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | bf16 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | int4 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | int8 | eng_Latn | serves_language | PENDING | PENDING | True |
+| summary | qwen2.5-7b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True |
+
+### quality
+
+| section | model | quant | lang | metric | value | pass_fail | source | abs_increase | abs_drop |
+|---|---|---|---|---|---|---|---|---|---|
+| quality | qwen2.5-1.5b | bf16 | eng_Latn | bpb | 0.8737512485784896 | BASELINE | belebele_flores_passages | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | guj_Gujr | bpb | 0.9506774587426222 | BASELINE | belebele_flores_passages | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | eng_Latn | belebele | 0.8144444444444444 | BASELINE | nan | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | guj_Gujr | belebele | 0.37333333333333335 | BASELINE | nan | nan | nan |
+| quality | qwen2.5-1.5b | fp8 | eng_Latn | bpb | 0.8752953744196476 | PASS | belebele_flores_passages | 0.002 | nan |
+| quality | qwen2.5-1.5b | fp8 | guj_Gujr | bpb | 0.9643840860048537 | PASS | belebele_flores_passages | 0.014 | nan |
+| quality | qwen2.5-1.5b | fp8 | eng_Latn | belebele | 0.8022222222222222 | PASS | nan | nan | 0.012 |
+| quality | qwen2.5-1.5b | fp8 | guj_Gujr | belebele | 0.36666666666666664 | PASS | nan | nan | 0.007 |
+| quality | qwen2.5-1.5b | int4 | eng_Latn | bpb | 0.929596216352262 | FAIL | belebele_flores_passages | 0.056 | nan |
+| quality | qwen2.5-1.5b | int4 | guj_Gujr | bpb | 1.008186744531747 | PASS | belebele_flores_passages | 0.058 | nan |
+| quality | qwen2.5-1.5b | int4 | eng_Latn | belebele | 0.6744444444444444 | FAIL | nan | nan | 0.140 |
+| quality | qwen2.5-1.5b | int4 | guj_Gujr | belebele | 0.3333333333333333 | PASS | nan | nan | 0.040 |
+| quality | qwen2.5-1.5b | int8 | eng_Latn | bpb | 0.8747669836026352 | PASS | belebele_flores_passages | 0.001 | nan |
+| quality | qwen2.5-1.5b | int8 | guj_Gujr | bpb | 0.9513848711561912 | PASS | belebele_flores_passages | 0.001 | nan |
+| quality | qwen2.5-1.5b | int8 | eng_Latn | belebele | 0.8055555555555556 | PASS | nan | nan | 0.009 |
+| quality | qwen2.5-1.5b | int8 | guj_Gujr | belebele | 0.37222222222222223 | PASS | nan | nan | 0.001 |
+| quality | qwen2.5-3b | bf16 | eng_Latn | bpb | 0.8444457908560039 | BASELINE | belebele_flores_passages | nan | nan |
+| quality | qwen2.5-3b | bf16 | guj_Gujr | bpb | 0.9122676240687185 | BASELINE | belebele_flores_passages | nan | nan |
+| quality | qwen2.5-3b | bf16 | eng_Latn | belebele | 0.8977777777777778 | BASELINE | nan | nan | nan |
+| quality | qwen2.5-3b | bf16 | guj_Gujr | belebele | 0.49444444444444446 | BASELINE | nan | nan | nan |
+| quality | qwen2.5-3b | fp8 | eng_Latn | bpb | 0.8428455632897481 | PASS | belebele_flores_passages | -0.002 | nan |
+| quality | qwen2.5-3b | fp8 | guj_Gujr | bpb | 0.920830474111182 | PASS | belebele_flores_passages | 0.009 | nan |
+| quality | qwen2.5-3b | fp8 | eng_Latn | belebele | 0.8955555555555555 | PASS | nan | nan | 0.002 |
+| quality | qwen2.5-3b | fp8 | guj_Gujr | belebele | 0.5155555555555555 | PASS | nan | nan | -0.021 |
+| quality | qwen2.5-3b | int4 | eng_Latn | bpb | 0.8720263835808784 | PASS | belebele_flores_passages | 0.028 | nan |
+| quality | qwen2.5-3b | int4 | guj_Gujr | bpb | 0.9370440545264498 | PASS | belebele_flores_passages | 0.025 | nan |
+| quality | qwen2.5-3b | int4 | eng_Latn | belebele | 0.8644444444444445 | FAIL | nan | nan | 0.033 |
+| quality | qwen2.5-3b | int4 | guj_Gujr | belebele | 0.46444444444444444 | PASS | nan | nan | 0.030 |
+| quality | qwen2.5-3b | int8 | eng_Latn | bpb | 0.8422028497854985 | PASS | belebele_flores_passages | -0.002 | nan |
+| quality | qwen2.5-3b | int8 | guj_Gujr | bpb | 0.9140539429975233 | PASS | belebele_flores_passages | 0.002 | nan |
+| quality | qwen2.5-3b | int8 | eng_Latn | belebele | 0.8988888888888888 | PASS | nan | nan | -0.001 |
+| quality | qwen2.5-3b | int8 | guj_Gujr | belebele | 0.4911111111111111 | PASS | nan | nan | 0.003 |
+| quality | qwen2.5-7b | bf16 | eng_Latn | bpb | 0.8076939847419866 | BASELINE | belebele_flores_passages | nan | nan |
+| quality | qwen2.5-7b | bf16 | guj_Gujr | bpb | 0.9100209350159959 | BASELINE | belebele_flores_passages | nan | nan |
+| quality | qwen2.5-7b | bf16 | eng_Latn | belebele | 0.9144444444444444 | BASELINE | nan | nan | nan |
+| quality | qwen2.5-7b | bf16 | guj_Gujr | belebele | 0.5733333333333334 | BASELINE | nan | nan | nan |
+| quality | qwen2.5-7b | fp8 | eng_Latn | bpb | 0.811792551044509 | PASS | belebele_flores_passages | 0.004 | nan |
+| quality | qwen2.5-7b | fp8 | guj_Gujr | bpb | 0.9163621754676547 | PASS | belebele_flores_passages | 0.006 | nan |
+| quality | qwen2.5-7b | fp8 | eng_Latn | belebele | 0.9111111111111111 | PASS | nan | nan | 0.003 |
+| quality | qwen2.5-7b | fp8 | guj_Gujr | belebele | 0.5588888888888889 | PASS | nan | nan | 0.014 |
+| quality | qwen2.5-7b | int4 | eng_Latn | bpb | 0.8324015157363703 | PASS | belebele_flores_passages | 0.025 | nan |
+| quality | qwen2.5-7b | int4 | guj_Gujr | bpb | 0.9262151943624939 | PASS | belebele_flores_passages | 0.016 | nan |
+| quality | qwen2.5-7b | int4 | eng_Latn | belebele | 0.9066666666666666 | PASS | nan | nan | 0.008 |
+| quality | qwen2.5-7b | int4 | guj_Gujr | belebele | 0.5522222222222222 | PASS | nan | nan | 0.021 |
+| quality | qwen2.5-7b | int8 | eng_Latn | bpb | 0.8073571316060145 | PASS | belebele_flores_passages | -0.000 | nan |
+| quality | qwen2.5-7b | int8 | guj_Gujr | bpb | 0.9115242692640563 | PASS | belebele_flores_passages | 0.002 | nan |
+| quality | qwen2.5-7b | int8 | eng_Latn | belebele | 0.9133333333333333 | PASS | nan | nan | 0.001 |
+| quality | qwen2.5-7b | int8 | guj_Gujr | belebele | 0.5711111111111111 | PASS | nan | nan | 0.002 |
+
+### serving
+
+| section | model | quant | lang | metric | value | gpu | latency_reportable |
+|---|---|---|---|---|---|---|---|
+| serving | finaltest | finaltest | guj_Gujr | knee_concurrency | nan | rtx_4090 | True |
+| serving | fixtest | fixtest | guj_Gujr | knee_concurrency | 1 | rtx_4090 | True |
+| serving | truncfix | truncfix | guj_Gujr | knee_concurrency | 1 | rtx_4090 | True |
+
 ### memory
 
 | section | model | quant | lang | metric | value | pass_fail | weights_gb | kv_pool_gb | binding | machine |
 |---|---|---|---|---|---|---|---|---|---|---|
-| memory | qwen2.5-1.5b | bf16 | eng_Latn | max_concurrency | 256.000 | PASS | 3.080 | 18.601 | scheduler | A |
-| memory | qwen2.5-1.5b | bf16 | guj_Gujr | max_concurrency | 256.000 | PASS | 3.080 | 18.601 | scheduler | A |
-| memory | qwen2.5-1.5b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
-| memory | qwen2.5-1.5b | fp8 | guj_Gujr | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
-| memory | qwen2.5-1.5b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
-| memory | qwen2.5-1.5b | int8 | guj_Gujr | max_concurrency | 256.000 | PASS | 1.540 | 20.141 | scheduler | A |
-| memory | qwen2.5-1.5b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 0.828 | 20.854 | scheduler | A |
-| memory | qwen2.5-1.5b | int4 | guj_Gujr | max_concurrency | 256.000 | PASS | 0.828 | 20.854 | scheduler | A |
-| memory | qwen2.5-3b | bf16 | eng_Latn | max_concurrency | 256.000 | PASS | 6.180 | 15.501 | scheduler | A |
-| memory | qwen2.5-3b | bf16 | guj_Gujr | max_concurrency | 256.000 | PASS | 6.180 | 15.501 | scheduler | A |
-| memory | qwen2.5-3b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
-| memory | qwen2.5-3b | fp8 | guj_Gujr | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
-| memory | qwen2.5-3b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
-| memory | qwen2.5-3b | int8 | guj_Gujr | max_concurrency | 256.000 | PASS | 3.090 | 18.591 | scheduler | A |
-| memory | qwen2.5-3b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 1.661 | 20.021 | scheduler | A |
-| memory | qwen2.5-3b | int4 | guj_Gujr | max_concurrency | 256.000 | PASS | 1.661 | 20.021 | scheduler | A |
-| memory | qwen2.5-7b | bf16 | eng_Latn | max_concurrency | 256.000 | PASS | 15.240 | 6.441 | scheduler | A |
-| memory | qwen2.5-7b | bf16 | guj_Gujr | max_concurrency | 188.159 | PASS | 15.240 | 6.441 | kv | A |
-| memory | qwen2.5-7b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
-| memory | qwen2.5-7b | fp8 | guj_Gujr | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
-| memory | qwen2.5-7b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
-| memory | qwen2.5-7b | int8 | guj_Gujr | max_concurrency | 256.000 | PASS | 7.620 | 14.061 | scheduler | A |
-| memory | qwen2.5-7b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 4.096 | 17.586 | scheduler | A |
-| memory | qwen2.5-7b | int4 | guj_Gujr | max_concurrency | 256.000 | PASS | 4.096 | 17.586 | scheduler | A |
-| memory | qwen2.5-14b | bf16 | eng_Latn | max_concurrency | 0.000 | DOES_NOT_FIT | 29.540 | 0.000 | weights | A |
-| memory | qwen2.5-14b | bf16 | guj_Gujr | max_concurrency | 0.000 | DOES_NOT_FIT | 29.540 | 0.000 | weights | A |
-| memory | qwen2.5-14b | fp8 | eng_Latn | max_concurrency | 256.000 | PASS | 14.770 | 6.911 | scheduler | A |
-| memory | qwen2.5-14b | fp8 | guj_Gujr | max_concurrency | 58.884 | PASS | 14.770 | 6.911 | kv | A |
-| memory | qwen2.5-14b | int8 | eng_Latn | max_concurrency | 256.000 | PASS | 14.770 | 6.911 | scheduler | A |
-| memory | qwen2.5-14b | int8 | guj_Gujr | max_concurrency | 58.884 | PASS | 14.770 | 6.911 | kv | A |
-| memory | qwen2.5-14b | int4 | eng_Latn | max_concurrency | 256.000 | PASS | 7.939 | 13.743 | scheduler | A |
-| memory | qwen2.5-14b | int4 | guj_Gujr | max_concurrency | 117.083 | PASS | 7.939 | 13.743 | kv | A |
+| memory | qwen2.5-1.5b | bf16 | eng_Latn | max_concurrency | 256.0 | PASS | 3.080 | 18.601 | scheduler | A |
+| memory | qwen2.5-1.5b | bf16 | guj_Gujr | max_concurrency | 256.0 | PASS | 3.080 | 18.601 | scheduler | A |
+| memory | qwen2.5-1.5b | fp8 | eng_Latn | max_concurrency | 256.0 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | fp8 | guj_Gujr | max_concurrency | 256.0 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | int8 | eng_Latn | max_concurrency | 256.0 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | int8 | guj_Gujr | max_concurrency | 256.0 | PASS | 1.540 | 20.141 | scheduler | A |
+| memory | qwen2.5-1.5b | int4 | eng_Latn | max_concurrency | 256.0 | PASS | 0.828 | 20.854 | scheduler | A |
+| memory | qwen2.5-1.5b | int4 | guj_Gujr | max_concurrency | 256.0 | PASS | 0.828 | 20.854 | scheduler | A |
+| memory | qwen2.5-3b | bf16 | eng_Latn | max_concurrency | 256.0 | PASS | 6.180 | 15.501 | scheduler | A |
+| memory | qwen2.5-3b | bf16 | guj_Gujr | max_concurrency | 256.0 | PASS | 6.180 | 15.501 | scheduler | A |
+| memory | qwen2.5-3b | fp8 | eng_Latn | max_concurrency | 256.0 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | fp8 | guj_Gujr | max_concurrency | 256.0 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | int8 | eng_Latn | max_concurrency | 256.0 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | int8 | guj_Gujr | max_concurrency | 256.0 | PASS | 3.090 | 18.591 | scheduler | A |
+| memory | qwen2.5-3b | int4 | eng_Latn | max_concurrency | 256.0 | PASS | 1.661 | 20.021 | scheduler | A |
+| memory | qwen2.5-3b | int4 | guj_Gujr | max_concurrency | 256.0 | PASS | 1.661 | 20.021 | scheduler | A |
+| memory | qwen2.5-7b | bf16 | eng_Latn | max_concurrency | 256.0 | PASS | 15.240 | 6.441 | scheduler | A |
+| memory | qwen2.5-7b | bf16 | guj_Gujr | max_concurrency | 188.1588343503231 | PASS | 15.240 | 6.441 | kv | A |
+| memory | qwen2.5-7b | fp8 | eng_Latn | max_concurrency | 256.0 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | fp8 | guj_Gujr | max_concurrency | 256.0 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | int8 | eng_Latn | max_concurrency | 256.0 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | int8 | guj_Gujr | max_concurrency | 256.0 | PASS | 7.620 | 14.061 | scheduler | A |
+| memory | qwen2.5-7b | int4 | eng_Latn | max_concurrency | 256.0 | PASS | 4.096 | 17.586 | scheduler | A |
+| memory | qwen2.5-7b | int4 | guj_Gujr | max_concurrency | 256.0 | PASS | 4.096 | 17.586 | scheduler | A |
+| memory | qwen2.5-14b | bf16 | eng_Latn | max_concurrency | 0.0 | DOES_NOT_FIT | 29.540 | 0.000 | weights | A |
+| memory | qwen2.5-14b | bf16 | guj_Gujr | max_concurrency | 0.0 | DOES_NOT_FIT | 29.540 | 0.000 | weights | A |
+| memory | qwen2.5-14b | fp8 | eng_Latn | max_concurrency | 256.0 | PASS | 14.770 | 6.911 | scheduler | A |
+| memory | qwen2.5-14b | fp8 | guj_Gujr | max_concurrency | 58.88392068851202 | PASS | 14.770 | 6.911 | kv | A |
+| memory | qwen2.5-14b | int8 | eng_Latn | max_concurrency | 256.0 | PASS | 14.770 | 6.911 | scheduler | A |
+| memory | qwen2.5-14b | int8 | guj_Gujr | max_concurrency | 58.88392068851202 | PASS | 14.770 | 6.911 | kv | A |
+| memory | qwen2.5-14b | int4 | eng_Latn | max_concurrency | 256.0 | PASS | 7.939 | 13.743 | scheduler | A |
+| memory | qwen2.5-14b | int4 | guj_Gujr | max_concurrency | 117.0830806184787 | PASS | 7.939 | 13.743 | kv | A |
 
 ### tokenizer
 
 | section | model | quant | lang | metric | value | pass_fail |
 |---|---|---|---|---|---|---|
-| tokenizer | bert-multilingual | - | guj_Gujr | inflation_ratio_median | 2.362 | FAIL |
-| tokenizer | gpt2-bytelvl | - | guj_Gujr | inflation_ratio_median | 12.362 | FAIL |
-| tokenizer | indicbert-v2 | - | guj_Gujr | inflation_ratio_median | 1.186 | PASS |
-| tokenizer | mistral | - | guj_Gujr | inflation_ratio_median | 8.689 | FAIL |
-| tokenizer | phi3 | - | guj_Gujr | inflation_ratio_median | 10.006 | FAIL |
-| tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 6.878 | FAIL |
-| tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.220 | PASS |
-| tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.419 | PASS |
+| tokenizer | bert-multilingual | - | guj_Gujr | inflation_ratio_median | 2.362324929971989 | FAIL |
+| tokenizer | gpt2-bytelvl | - | guj_Gujr | inflation_ratio_median | 12.361706751666183 | FAIL |
+| tokenizer | indicbert-v2 | - | guj_Gujr | inflation_ratio_median | 1.1861900985612326 | PASS |
+| tokenizer | mistral | - | guj_Gujr | inflation_ratio_median | 8.6893429225237 | FAIL |
+| tokenizer | phi3 | - | guj_Gujr | inflation_ratio_median | 10.005952380952381 | FAIL |
+| tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 6.877713874910137 | FAIL |
+| tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.2201426024955437 | PASS |
+| tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.4190925353716053 | PASS |
