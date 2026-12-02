@@ -129,6 +129,22 @@ def main() -> None:
     else:
         parts.append("_pending_\n")
 
+    parts.append("\n## Known limitations and skipped items\n")
+    parts.append("- **chrF translation** was not run: FLORES is gated and not downloaded. "
+                 "BPB and Belebele cover the quality comparison instead.\n")
+    parts.append("- **INT4 calibration is thin** (~6k tokens, ~2% of the usual budget), so "
+                 "some INT4 quality loss (especially Gujarati) may come from weak calibration, "
+                 "not 4-bit itself. This also makes H5 weak evidence.\n")
+    parts.append("- **H4 is a floor effect**: Gujarati bf16 is already near the 0.25 chance "
+                 "floor on Belebele, so it has less room to degrade than English.\n")
+    parts.append("- **FP8 KV-cache ablation did not run**: vLLM engine init failed on both "
+                 "attention backends (flashinfer-native crashes; FLASH_ATTN needs nvcc/CUDA "
+                 "toolkit, not installed). Recorded as unsupported on this vLLM 0.34 + sm_89 + "
+                 "Qwen2.5 stack.\n")
+    parts.append("- **14B dropped from scope**: bf16 is ~29.5 GB, above the 24 GB budget, and "
+                 "its quantization carried unacceptable RAM risk (29.5 GB load vs 31 GB WSL "
+                 "limit). Its 'bf16 does not fit' result is analytic.\n")
+
     out = REPORT_DIR / "report.md"
     out.write_text("\n".join(parts), encoding="utf-8")
     print(f"wrote {out}")

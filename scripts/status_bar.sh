@@ -41,12 +41,16 @@ ls "$RAW"/serving_qwen2.5-7b_bf16*kvfp8* >/dev/null 2>&1 && kv_done=1
 
 total=${#CELLS[@]}
 
+# ---- is the master run still alive?
+running=0
+pgrep -f 'master_run.sh' >/dev/null 2>&1 && running=1
+
 # ---- current cell progress: newest serving run log
 curlog=$(ls -t "$ROOT"/logs/serving_qwen2.5-*.run.log 2>/dev/null | head -1)
-cur_frac=0 cur_name="(between steps)"
+cur_frac=0 cur_name="(none)"
 if [ -n "$curlog" ]; then
   cur_name=$(basename "$curlog" .run.log | sed 's/^serving_//')
-  levels=$(grep -c '^conc=' "$curlog" 2>/dev/null || echo 0)
+  levels=$(grep -c '^conc=' "$curlog" 2>/dev/null); levels=${levels:-0}
   cur_frac=$(( levels * 100 / 24 ))   # 24 levels per serving cell
   (( cur_frac > 99 )) && cur_frac=99
 fi
@@ -69,6 +73,12 @@ fi
 rh=$(( rem / 3600 )); rm=$(( (rem % 3600) / 60 ))
 
 echo
-echo "WORK  $(bar $work_pct 20) ${work_pct}%  (${done_n}/${total} steps, now: $cur_name)"
-echo "TIME  $(bar $work_pct 20) elapsed ${eh}h ${em}m | remaining ~${rh}h ${rm}m"
+if [ "$running" = "0" ]; then
+  echo "WORK  $(bar $work_pct 20) ${work_pct}%  (${done_n}/${total} steps)  [RUN ENDED]"
+  echo "TIME  finished  | elapsed ${eh}h ${em}m"
+  [ "$done_n" -lt "$total" ] && echo "      note: ${cur_name} did not complete"
+else
+  echo "WORK  $(bar $work_pct 20) ${work_pct}%  (${done_n}/${total} steps, now: $cur_name)"
+  echo "TIME  $(bar $work_pct 20) elapsed ${eh}h ${em}m | remaining ~${rh}h ${rm}m"
+fi
 echo

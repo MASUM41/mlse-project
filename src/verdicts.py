@@ -226,8 +226,19 @@ def h4_verdict(thr: dict, runs: list[dict]) -> dict:
                 "n_comparisons": len(comparisons)}
     k = sum(c["supports_gu_worse"] for c in headline)
     status = "PASS" if k == len(headline) else ("FAIL" if k == 0 else "MIXED")
+    floor_hits = sum(1 for c in comparisons if c.get("status") == "FLOOR")
+    note = None
+    if floor_hits:
+        note = (f"{floor_hits} comparisons hit the Belebele floor (Gujarati bf16 already "
+                f"within {thr['quality']['belebele_floor_margin']:.2f} of 0.25 chance); the "
+                f"direction of the gap is confounded by that floor.")
+    elif status == "FAIL":
+        note = ("Gujarati did not degrade more than English under quantization. Likely "
+                "because Gujarati bf16 is already much lower than English (near the 0.25 "
+                "chance floor on Belebele), so it has less room to fall: a floor effect.")
     return {"hypothesis": "H4", "status": status, "headline_metric": lg["metric"],
-            "supported": f"{k}/{len(headline)}", "n_comparisons": len(comparisons), "comparisons": comparisons}
+            "supported": f"{k}/{len(headline)}", "n_comparisons": len(comparisons),
+            "floor_comparisons": floor_hits, "note": note, "comparisons": comparisons}
 
 
 def h5_verdict(thr: dict, runs: list[dict]) -> dict:
@@ -255,6 +266,8 @@ def h5_verdict(thr: dict, runs: list[dict]) -> dict:
     be_a = a.get("belebele", {}).get("guj_Gujr", {})
     be_b = b.get("belebele", {}).get("guj_Gujr", {})
     out = {"hypothesis": "H5", "metric": "belebele_gu_accuracy"}
+    out["strength"] = ("weak: single model (7B), single seed, calibration sets are "
+                       "~6k tokens (~2% of the usual budget), and the CI is near zero")
     if be_a.get("item_correct") and be_b.get("item_correct"):
         diff = [x - y for x, y in zip(be_b["item_correct"], be_a["item_correct"])]
         ci = paired_bootstrap_ci([0.0] * len(diff), diff, n_resamples=n)

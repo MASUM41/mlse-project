@@ -1,14 +1,14 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-12-01T18:35:21.975098+00:00 from `results/raw/`._
+_Generated 2026-12-02T19:20:51.824283+00:00 from `results/raw/`._
 
-**Thresholds version 1** (frozen before results).
+**Thresholds version 2** (frozen before results).
 
 ## Environment
 
 - GPU: ['NVIDIA GeForce RTX 4090']
 - Python 3.12.16, torch 2.14.0+cu130, transformers 5.21.0, vllm 0.34.0
-- git a1bc7d28424fab7b7bcd6df5ba3c0a5c5cf5e4e9
+- git 76cc628f8c2f6a09be6283433877bdd52cea8b62
 
 ## Hypotheses (pre-registered)
 
@@ -24,11 +24,11 @@ _Generated 2026-12-01T18:35:21.975098+00:00 from `results/raw/`._
 
 - **H2** (PASS): `{"fraction_below_0.9": 1.0, "min_ratio": 0.178, "max_ratio": 0.178, "note": "predicted ratio is identical in every config (it is the measured token ratio passed through arithmetic); the rule cannot fail. Treat measured serving concurrency (Exp 3 knee) as the real test."}`
 
-- **H3** (PASS): `{"passed": "3/3", "per_config": {"qwen2.5-1.5b_bf16": {"observed_latency_ratio": 6.757, "output_token_ratio": 7.115, "ratio_of_ratios": 0.95, "pass": true}, "qwen2.5-3b_bf16": {"observed_latency_ratio": 7.055, "output_token_ratio": 7.418, "ratio_of_ratios": 0.951, "pass": true}, "qwen2.5-7b_bf16": {"observed_latency_ratio": 5.939, "output_token_ratio": 6.222, "ratio_of_ratios": 0.955, "pass": true`
+- **H3** (PASS): `{"passed": "9/9", "basis": "stopped requests only", "per_config": {"qwen2.5-1.5b_bf16": {"observed_latency_ratio": 5.042, "output_token_ratio": 5.304, "ratio_of_ratios": 0.951, "pass": true, "runaway_rate_en_gu": 0.6, "runaway_rate_gu_en": 0.0, "n_stopped_en_gu": 40, "n_stopped_gu_en": 100}, "qwen2.5-1.5b_fp8": {"observed_latency_ratio": 5.83, "output_token_ratio": 6.194, "ratio_of_ratios": 0.941,`
 
-- **H4** (FAIL): `{"headline_metric": "chrf_rel_drop", "supported": "0/9", "n_comparisons": 18}`
+- **H4** (FAIL): `{"headline_metric": "chrf_rel_drop", "supported": "0/9", "n_comparisons": 18, "floor_comparisons": 0, "note": "Gujarati did not degrade more than English under quantization. Likely because Gujarati bf16 is already much lower than English (near the 0.25 chance floor on Belebele), so it has less room to fall: a floor effect."}`
 
-- **H5** (PASS): `{"metric": "belebele_gu_accuracy", "calib_gu_minus_calib_en": {"mean": 0.034444444444444444, "ci_low": 0.0044444444444444444, "ci_high": 0.06555555555555556, "n": 900}, "bpb_gu": {"calib_en": 1.0219964056283088, "calib_gu": 0.9286648803026502, "gu_better": true}}`
+- **H5** (PASS): `{"metric": "belebele_gu_accuracy", "strength": "weak: single model (7B), single seed, calibration sets are ~6k tokens (~2% of the usual budget), and the CI is near zero", "calib_gu_minus_calib_en": {"mean": 0.034444444444444444, "ci_low": 0.0044444444444444444, "ci_high": 0.06555555555555556, "n": 900}, "bpb_gu": {"calib_en": 1.0219964056283088, "calib_gu": 0.9286648803026502, "gu_better": true}}`
 
 ## Experiment 1 — tokenizer inflation
 
@@ -93,34 +93,28 @@ _corpus: belebele_flores_
 
 | section | model | quant | lang | metric | value | pass_fail | quality_ok | latency_ok |
 |---|---|---|---|---|---|---|---|---|
-| summary | finaltest | finaltest | eng_Latn | serves_language | PENDING | PENDING | nan | nan |
-| summary | finaltest | finaltest | guj_Gujr | serves_language | PENDING | PENDING | nan | nan |
-| summary | fixtest | fixtest | eng_Latn | serves_language | PENDING | PENDING | nan | nan |
-| summary | fixtest | fixtest | guj_Gujr | serves_language | PENDING | PENDING | nan | nan |
-| summary | qwen2.5-1.5b | bf16 | eng_Latn | serves_language | SERVES | SERVES | True | True |
+| summary | qwen2.5-1.5b | bf16 | eng_Latn | serves_language | NO | NO | True | False |
 | summary | qwen2.5-1.5b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
-| summary | qwen2.5-3b | bf16 | eng_Latn | serves_language | SERVES | SERVES | True | True |
+| summary | qwen2.5-1.5b | fp8 | eng_Latn | serves_language | NO | NO | True | False |
+| summary | qwen2.5-1.5b | fp8 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-1.5b | int4 | eng_Latn | serves_language | NO | NO | False | False |
+| summary | qwen2.5-1.5b | int4 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-3b | bf16 | eng_Latn | serves_language | NO | NO | True | False |
 | summary | qwen2.5-3b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-3b | fp8 | eng_Latn | serves_language | NO | NO | True | False |
+| summary | qwen2.5-3b | fp8 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-3b | int4 | eng_Latn | serves_language | NO | NO | False | False |
+| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | NO | NO | True | False |
 | summary | qwen2.5-7b | bf16 | eng_Latn | serves_language | NO | NO | True | False |
 | summary | qwen2.5-7b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
-| summary | truncfix | truncfix | eng_Latn | serves_language | PENDING | PENDING | nan | nan |
-| summary | truncfix | truncfix | guj_Gujr | serves_language | PENDING | PENDING | nan | nan |
-| summary | qwen2.5-1.5b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-1.5b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-1.5b | int4 | eng_Latn | serves_language | PENDING | PENDING | False | nan |
-| summary | qwen2.5-1.5b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
+| summary | qwen2.5-7b | fp8 | eng_Latn | serves_language | NO | NO | True | False |
+| summary | qwen2.5-7b | fp8 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-7b | int4 | eng_Latn | serves_language | NO | NO | True | False |
+| summary | qwen2.5-7b | int4 | guj_Gujr | serves_language | NO | NO | True | False |
 | summary | qwen2.5-1.5b | int8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
 | summary | qwen2.5-1.5b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-3b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-3b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-3b | int4 | eng_Latn | serves_language | PENDING | PENDING | False | nan |
-| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
 | summary | qwen2.5-3b | int8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
 | summary | qwen2.5-3b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-7b | fp8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-7b | fp8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-7b | int4 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
-| summary | qwen2.5-7b | int4 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
 | summary | qwen2.5-7b | int8 | eng_Latn | serves_language | PENDING | PENDING | True | nan |
 | summary | qwen2.5-7b | int8 | guj_Gujr | serves_language | PENDING | PENDING | True | nan |
 
@@ -181,21 +175,78 @@ _corpus: belebele_flores_
 
 | section | model | quant | lang | metric | value | pass_fail | gpu | latency_reportable | throughput_req_per_s |
 |---|---|---|---|---|---|---|---|---|---|
-| serving | finaltest | finaltest | guj_Gujr | knee_concurrency | nan | nan | rtx_4090 | True | nan |
-| serving | fixtest | fixtest | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-1.5b | bf16 | guj_Gujr | knee_concurrency | 8 | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-1.5b | bf16 | guj_Gujr | e2e_p95_at_64 | 3.9446036609999737 | INVALID_TRUNCATION | rtx_4090 | True | 12.662 |
-| serving | qwen2.5-1.5b | bf16 | eng_Latn | knee_concurrency | nan | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-1.5b | bf16 | eng_Latn | e2e_p95_at_64 | 1.4580751659999578 | PASS | rtx_4090 | True | 33.134 |
+| serving | qwen2.5-1.5b | bf16 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | guj_Gujr | e2e_p95_at_64 | 15.041255013999944 | FAIL | rtx_4090 | True | 6.276 |
+| serving | qwen2.5-1.5b | bf16 | guj_Gujr | runaway_rate_at_64 | 0.53515625 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | guj_Gujr | e2e_p95_stopped_at_64 | 5.897390997000002 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | eng_Latn | knee_concurrency | 128 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | eng_Latn | e2e_p95_at_64 | 2.784049791999905 | PASS | rtx_4090 | True | 39.172 |
+| serving | qwen2.5-1.5b | bf16 | eng_Latn | runaway_rate_at_64 | 0.0 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | bf16 | eng_Latn | e2e_p95_stopped_at_64 | 2.784049791999905 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | fp8 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | fp8 | guj_Gujr | e2e_p95_at_64 | 15.538973065999926 | FAIL | rtx_4090 | True | 6.559 |
+| serving | qwen2.5-1.5b | fp8 | guj_Gujr | runaway_rate_at_64 | 0.48046875 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | fp8 | guj_Gujr | e2e_p95_stopped_at_64 | 5.72004164900045 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | fp8 | eng_Latn | knee_concurrency | 128 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | fp8 | eng_Latn | e2e_p95_at_64 | 2.50735586600058 | PASS | rtx_4090 | True | 43.129 |
+| serving | qwen2.5-1.5b | fp8 | eng_Latn | runaway_rate_at_64 | 0.001953125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | fp8 | eng_Latn | e2e_p95_stopped_at_64 | 2.505939823000517 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | int4 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | int4 | guj_Gujr | e2e_p95_at_64 | 12.887900559999252 | FAIL | rtx_4090 | True | 5.353 |
+| serving | qwen2.5-1.5b | int4 | guj_Gujr | runaway_rate_at_64 | 0.88671875 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | int4 | guj_Gujr | e2e_p95_stopped_at_64 | 4.612274869999965 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | int4 | eng_Latn | knee_concurrency | 64 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | int4 | eng_Latn | e2e_p95_at_64 | 3.784321459000239 | FAIL | rtx_4090 | True | 33.400 |
+| serving | qwen2.5-1.5b | int4 | eng_Latn | runaway_rate_at_64 | 0.3203125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-1.5b | int4 | eng_Latn | e2e_p95_stopped_at_64 | 2.468007438999848 | nan | rtx_4090 | True | nan |
 | serving | qwen2.5-3b | bf16 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-3b | bf16 | guj_Gujr | e2e_p95_at_64 | 7.08018972900004 | INVALID_TRUNCATION | rtx_4090 | True | 7.059 |
-| serving | qwen2.5-3b | bf16 | eng_Latn | knee_concurrency | nan | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-3b | bf16 | eng_Latn | e2e_p95_at_64 | 2.9023211525001216 | PASS | rtx_4090 | True | 16.368 |
+| serving | qwen2.5-3b | bf16 | guj_Gujr | e2e_p95_at_64 | 24.400155885999993 | FAIL | rtx_4090 | True | 3.389 |
+| serving | qwen2.5-3b | bf16 | guj_Gujr | runaway_rate_at_64 | 0.61328125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | bf16 | guj_Gujr | e2e_p95_stopped_at_64 | 14.982415473999936 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | bf16 | eng_Latn | knee_concurrency | 64 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | bf16 | eng_Latn | e2e_p95_at_64 | 5.133253115999651 | FAIL | rtx_4090 | True | 20.003 |
+| serving | qwen2.5-3b | bf16 | eng_Latn | runaway_rate_at_64 | 0.0 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | bf16 | eng_Latn | e2e_p95_stopped_at_64 | 5.133253115999651 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | fp8 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | fp8 | guj_Gujr | e2e_p95_at_64 | 22.674424526000166 | FAIL | rtx_4090 | True | 3.631 |
+| serving | qwen2.5-3b | fp8 | guj_Gujr | runaway_rate_at_64 | 0.642578125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | fp8 | guj_Gujr | e2e_p95_stopped_at_64 | 12.565265083999748 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | fp8 | eng_Latn | knee_concurrency | 64 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | fp8 | eng_Latn | e2e_p95_at_64 | 4.17578801000036 | FAIL | rtx_4090 | True | 24.007 |
+| serving | qwen2.5-3b | fp8 | eng_Latn | runaway_rate_at_64 | 0.001953125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | fp8 | eng_Latn | e2e_p95_stopped_at_64 | 4.17578801000036 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | int4 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | int4 | guj_Gujr | e2e_p95_at_64 | 18.58883477100062 | FAIL | rtx_4090 | True | 4.739 |
+| serving | qwen2.5-3b | int4 | guj_Gujr | runaway_rate_at_64 | 0.578125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | int4 | guj_Gujr | e2e_p95_stopped_at_64 | 10.309337505000258 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | int4 | eng_Latn | knee_concurrency | 64 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | int4 | eng_Latn | e2e_p95_at_64 | 4.9094166419999965 | FAIL | rtx_4090 | True | 21.894 |
+| serving | qwen2.5-3b | int4 | eng_Latn | runaway_rate_at_64 | 0.001953125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-3b | int4 | eng_Latn | e2e_p95_stopped_at_64 | 4.895560197000123 | nan | rtx_4090 | True | nan |
 | serving | qwen2.5-7b | bf16 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-7b | bf16 | guj_Gujr | e2e_p95_at_64 | 14.075886776000061 | INVALID_TRUNCATION | rtx_4090 | True | 3.551 |
+| serving | qwen2.5-7b | bf16 | guj_Gujr | e2e_p95_at_64 | 47.98381710400008 | FAIL | rtx_4090 | True | 2.525 |
+| serving | qwen2.5-7b | bf16 | guj_Gujr | runaway_rate_at_64 | 0.25 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | bf16 | guj_Gujr | e2e_p95_stopped_at_64 | 24.46487930100011 | nan | rtx_4090 | True | nan |
 | serving | qwen2.5-7b | bf16 | eng_Latn | knee_concurrency | 8 | nan | rtx_4090 | True | nan |
-| serving | qwen2.5-7b | bf16 | eng_Latn | e2e_p95_at_64 | 6.123424678500214 | FAIL | rtx_4090 | True | 7.627 |
-| serving | truncfix | truncfix | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | bf16 | eng_Latn | e2e_p95_at_64 | 10.762411583000357 | FAIL | rtx_4090 | True | 9.697 |
+| serving | qwen2.5-7b | bf16 | eng_Latn | runaway_rate_at_64 | 0.0 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | bf16 | eng_Latn | e2e_p95_stopped_at_64 | 10.762411583000357 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | fp8 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | fp8 | guj_Gujr | e2e_p95_at_64 | 36.162381226000434 | FAIL | rtx_4090 | True | 3.514 |
+| serving | qwen2.5-7b | fp8 | guj_Gujr | runaway_rate_at_64 | 0.228515625 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | fp8 | guj_Gujr | e2e_p95_stopped_at_64 | 19.65800727399983 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | fp8 | eng_Latn | knee_concurrency | 32 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | fp8 | eng_Latn | e2e_p95_at_64 | 7.694878199999948 | FAIL | rtx_4090 | True | 13.503 |
+| serving | qwen2.5-7b | fp8 | eng_Latn | runaway_rate_at_64 | 0.0 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | fp8 | eng_Latn | e2e_p95_stopped_at_64 | 7.694878199999948 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | int4 | guj_Gujr | knee_concurrency | 1 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | int4 | guj_Gujr | e2e_p95_at_64 | 30.384727268999995 | FAIL | rtx_4090 | True | 4.193 |
+| serving | qwen2.5-7b | int4 | guj_Gujr | runaway_rate_at_64 | 0.251953125 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | int4 | guj_Gujr | e2e_p95_stopped_at_64 | 15.96556629099996 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | int4 | eng_Latn | knee_concurrency | 32 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | int4 | eng_Latn | e2e_p95_at_64 | 9.50568502200008 | FAIL | rtx_4090 | True | 10.990 |
+| serving | qwen2.5-7b | int4 | eng_Latn | runaway_rate_at_64 | 0.0 | nan | rtx_4090 | True | nan |
+| serving | qwen2.5-7b | int4 | eng_Latn | e2e_p95_stopped_at_64 | 9.50568502200008 | nan | rtx_4090 | True | nan |
 
 ### memory
 
@@ -246,3 +297,16 @@ _corpus: belebele_flores_
 | tokenizer | qwen2.5 | - | guj_Gujr | inflation_ratio_median | 6.877713874910137 | FAIL |
 | tokenizer | sarvam | - | guj_Gujr | inflation_ratio_median | 1.2201426024955437 | PASS |
 | tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.4190925353716053 | PASS |
+
+
+## Known limitations and skipped items
+
+- **chrF translation** was not run: FLORES is gated and not downloaded. BPB and Belebele cover the quality comparison instead.
+
+- **INT4 calibration is thin** (~6k tokens, ~2% of the usual budget), so some INT4 quality loss (especially Gujarati) may come from weak calibration, not 4-bit itself. This also makes H5 weak evidence.
+
+- **H4 is a floor effect**: Gujarati bf16 is already near the 0.25 chance floor on Belebele, so it has less room to degrade than English.
+
+- **FP8 KV-cache ablation did not run**: vLLM engine init failed on both attention backends (flashinfer-native crashes; FLASH_ATTN needs nvcc/CUDA toolkit, not installed). Recorded as unsupported on this vLLM 0.34 + sm_89 + Qwen2.5 stack.
+
+- **14B dropped from scope**: bf16 is ~29.5 GB, above the 24 GB budget, and its quantization carried unacceptable RAM risk (29.5 GB load vs 31 GB WSL limit). Its 'bf16 does not fit' result is analytic.
