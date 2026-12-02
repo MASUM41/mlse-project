@@ -29,27 +29,51 @@
   {
     "hypothesis": "H3",
     "status": "PASS",
-    "passed": "3/3",
+    "passed": "4/4",
+    "basis": "stopped requests only",
     "per_config": {
       "qwen2.5-1.5b_bf16": {
-        "observed_latency_ratio": 6.757,
-        "output_token_ratio": 7.115,
-        "ratio_of_ratios": 0.95,
-        "pass": true
+        "observed_latency_ratio": 5.042,
+        "output_token_ratio": 5.304,
+        "ratio_of_ratios": 0.951,
+        "pass": true,
+        "runaway_rate_en_gu": 0.6,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 40,
+        "n_stopped_gu_en": 100
       },
       "qwen2.5-3b_bf16": {
-        "observed_latency_ratio": 7.055,
-        "output_token_ratio": 7.418,
+        "observed_latency_ratio": 7.205,
+        "output_token_ratio": 7.577,
         "ratio_of_ratios": 0.951,
-        "pass": true
+        "pass": true,
+        "runaway_rate_en_gu": 0.62,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 38,
+        "n_stopped_gu_en": 100
       },
       "qwen2.5-7b_bf16": {
-        "observed_latency_ratio": 5.939,
-        "output_token_ratio": 6.222,
+        "observed_latency_ratio": 6.226,
+        "output_token_ratio": 6.521,
         "ratio_of_ratios": 0.955,
-        "pass": true
+        "pass": true,
+        "runaway_rate_en_gu": 0.26,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 74,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-7b_fp8": {
+        "observed_latency_ratio": 6.5,
+        "output_token_ratio": 6.819,
+        "ratio_of_ratios": 0.953,
+        "pass": true,
+        "runaway_rate_en_gu": 0.24,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 76,
+        "n_stopped_gu_en": 100
       }
-    }
+    },
+    "excluded": {}
   },
   {
     "hypothesis": "H4",
