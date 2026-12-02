@@ -35,8 +35,7 @@ for SIZE in qwen2.5-1.5b qwen2.5-3b qwen2.5-7b; do
     else
       echo "  FAIL/TIMEOUT (logs/chrf_${SIZE}_${Q}.log)"
     fi
-    # kill any stranded vLLM worker before the next cell
-    pkill -9 -f 'vllm' 2>/dev/null; sleep 5
+    sleep 5
   done
 done
 echo "CHRF DONE"
