@@ -127,13 +127,24 @@
   },
   {
     "hypothesis": "H4",
-    "status": "FAIL",
+    "status": "MIXED",
     "headline_metric": "chrf_rel_drop",
-    "supported": "0/9",
-    "n_comparisons": 18,
+    "supported": "1/9",
+    "n_comparisons": 27,
     "floor_comparisons": 0,
-    "note": "Gujarati did not degrade more than English under quantization. Likely because Gujarati bf16 is already much lower than English (near the 0.25 chance floor on Belebele), so it has less room to fall: a floor effect.",
+    "note": null,
     "comparisons": [
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "fp8",
+        "metric": "chrf",
+        "mean_gap": -0.03799789606007623,
+        "ci_low": -0.07052304149951807,
+        "ci_high": -0.006242356031794219,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
       {
         "size": "qwen2.5-1.5b",
         "quant": "fp8",
@@ -159,6 +170,17 @@
       {
         "size": "qwen2.5-1.5b",
         "quant": "int4",
+        "metric": "chrf",
+        "mean_gap": -0.10072025392145913,
+        "ci_low": -0.13615064409437314,
+        "ci_high": -0.06480537967161856,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int4",
         "metric": "belebele",
         "mean_gap": -0.0653584730072111,
         "ci_low": -0.15937043217696356,
@@ -174,6 +196,17 @@
         "mean_gap": -0.0016466811624766826,
         "ci_low": -0.006218624514838313,
         "ci_high": 0.00258062678402238,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int8",
+        "metric": "chrf",
+        "mean_gap": -0.003575472148267089,
+        "ci_low": -0.03152915143799296,
+        "ci_high": 0.024309519170477627,
         "supports_gu_worse": false,
         "n_resamples": 5000,
         "ci": 0.95
@@ -203,6 +236,17 @@
       {
         "size": "qwen2.5-3b",
         "quant": "fp8",
+        "metric": "chrf",
+        "mean_gap": -0.02019954760205272,
+        "ci_low": -0.04741016089795016,
+        "ci_high": 0.007395777211908453,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "fp8",
         "metric": "belebele",
         "mean_gap": -0.04541990154633441,
         "ci_low": -0.08461744910446098,
@@ -225,6 +269,17 @@
       {
         "size": "qwen2.5-3b",
         "quant": "int4",
+        "metric": "chrf",
+        "mean_gap": 0.023594235664311198,
+        "ci_low": -0.005920520598246874,
+        "ci_high": 0.05296639141874715,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int4",
         "metric": "belebele",
         "mean_gap": 0.023074018800756477,
         "ci_low": -0.03736247079764154,
@@ -240,6 +295,17 @@
         "mean_gap": -0.004542498428268287,
         "ci_low": -0.007737023044027279,
         "ci_high": -0.0013448798866168925,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int8",
+        "metric": "chrf",
+        "mean_gap": 0.0004261296667420705,
+        "ci_low": -0.021261532146707677,
+        "ci_high": 0.021883172070545246,
         "supports_gu_worse": false,
         "n_resamples": 5000,
         "ci": 0.95
@@ -269,6 +335,17 @@
       {
         "size": "qwen2.5-7b",
         "quant": "fp8",
+        "metric": "chrf",
+        "mean_gap": -0.015290381762159425,
+        "ci_low": -0.032586020828037875,
+        "ci_high": 0.0021125058608080843,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "fp8",
         "metric": "belebele",
         "mean_gap": 0.021587014326485632,
         "ci_low": -0.005352416475929433,
@@ -291,6 +368,17 @@
       {
         "size": "qwen2.5-7b",
         "quant": "int4",
+        "metric": "chrf",
+        "mean_gap": 0.02007313440185718,
+        "ci_low": 0.0009396774743909773,
+        "ci_high": 0.03911739185259069,
+        "supports_gu_worse": true,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int4",
         "metric": "belebele",
         "mean_gap": 0.028179194570817676,
         "ci_low": -0.015534488117776711,
@@ -306,6 +394,17 @@
         "mean_gap": -0.013342027283869021,
         "ci_low": -0.017670018718678356,
         "ci_high": -0.009182923467607747,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int8",
+        "metric": "chrf",
+        "mean_gap": 0.001780970421391269,
+        "ci_low": -0.011971052762246711,
+        "ci_high": 0.015846529157122133,
         "supports_gu_worse": false,
         "n_resamples": 5000,
         "ci": 0.95

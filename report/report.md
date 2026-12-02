@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-12-02T19:20:51.824283+00:00 from `results/raw/`._
+_Generated 2026-12-02T22:40:33.156507+00:00 from `results/raw/`._
 
 **Thresholds version 2** (frozen before results).
 
@@ -8,7 +8,7 @@ _Generated 2026-12-02T19:20:51.824283+00:00 from `results/raw/`._
 
 - GPU: ['NVIDIA GeForce RTX 4090']
 - Python 3.12.16, torch 2.14.0+cu130, transformers 5.21.0, vllm 0.34.0
-- git 76cc628f8c2f6a09be6283433877bdd52cea8b62
+- git f3d5e53025c45f58b1d741ed220d46bc6c4df454
 
 ## Hypotheses (pre-registered)
 
@@ -17,7 +17,7 @@ _Generated 2026-12-02T19:20:51.824283+00:00 from `results/raw/`._
 | H1 | PASS |
 | H2 | PASS |
 | H3 | PASS |
-| H4 | FAIL |
+| H4 | MIXED |
 | H5 | PASS |
 
 - **H1** (PASS): `{"corpus": "belebele_flores", "median_of_tokenizer_medians": 8.689, "spread_p95_p5": 10.088, "per_tokenizer_median": {"gpt2-bytelvl": 12.36, "mistral": 8.69, "phi3": 10.01, "qwen2.5": 6.88, "sarvam": 1.22}, "excluded_roundtrip_failures": {"xlm-roberta": 105, "bert-multilingual": 352, "indicbert-v2": 488}}`
@@ -26,7 +26,7 @@ _Generated 2026-12-02T19:20:51.824283+00:00 from `results/raw/`._
 
 - **H3** (PASS): `{"passed": "9/9", "basis": "stopped requests only", "per_config": {"qwen2.5-1.5b_bf16": {"observed_latency_ratio": 5.042, "output_token_ratio": 5.304, "ratio_of_ratios": 0.951, "pass": true, "runaway_rate_en_gu": 0.6, "runaway_rate_gu_en": 0.0, "n_stopped_en_gu": 40, "n_stopped_gu_en": 100}, "qwen2.5-1.5b_fp8": {"observed_latency_ratio": 5.83, "output_token_ratio": 6.194, "ratio_of_ratios": 0.941,`
 
-- **H4** (FAIL): `{"headline_metric": "chrf_rel_drop", "supported": "0/9", "n_comparisons": 18, "floor_comparisons": 0, "note": "Gujarati did not degrade more than English under quantization. Likely because Gujarati bf16 is already much lower than English (near the 0.25 chance floor on Belebele), so it has less room to fall: a floor effect."}`
+- **H4** (MIXED): `{"headline_metric": "chrf_rel_drop", "supported": "1/9", "n_comparisons": 27, "floor_comparisons": 0, "note": null}`
 
 - **H5** (PASS): `{"metric": "belebele_gu_accuracy", "strength": "weak: single model (7B), single seed, calibration sets are ~6k tokens (~2% of the usual budget), and the CI is near zero", "calib_gu_minus_calib_en": {"mean": 0.034444444444444444, "ci_low": 0.0044444444444444444, "ci_high": 0.06555555555555556, "n": 900}, "bpb_gu": {"calib_en": 1.0219964056283088, "calib_gu": 0.9286648803026502, "gu_better": true}}`
 
@@ -104,7 +104,7 @@ _corpus: belebele_flores_
 | summary | qwen2.5-3b | fp8 | eng_Latn | serves_language | NO | NO | True | False |
 | summary | qwen2.5-3b | fp8 | guj_Gujr | serves_language | NO | NO | True | False |
 | summary | qwen2.5-3b | int4 | eng_Latn | serves_language | NO | NO | False | False |
-| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | NO | NO | True | False |
+| summary | qwen2.5-3b | int4 | guj_Gujr | serves_language | NO | NO | False | False |
 | summary | qwen2.5-7b | bf16 | eng_Latn | serves_language | NO | NO | True | False |
 | summary | qwen2.5-7b | bf16 | guj_Gujr | serves_language | NO | NO | True | False |
 | summary | qwen2.5-7b | fp8 | eng_Latn | serves_language | NO | NO | True | False |
@@ -120,56 +120,80 @@ _corpus: belebele_flores_
 
 ### quality
 
-| section | model | quant | lang | metric | value | pass_fail | source | abs_increase | abs_drop |
-|---|---|---|---|---|---|---|---|---|---|
-| quality | qwen2.5-1.5b | bf16 | eng_Latn | bpb | 0.8737512485784896 | BASELINE | belebele_flores_passages | nan | nan |
-| quality | qwen2.5-1.5b | bf16 | guj_Gujr | bpb | 0.9506774587426222 | BASELINE | belebele_flores_passages | nan | nan |
-| quality | qwen2.5-1.5b | bf16 | eng_Latn | belebele | 0.8144444444444444 | BASELINE | nan | nan | nan |
-| quality | qwen2.5-1.5b | bf16 | guj_Gujr | belebele | 0.37333333333333335 | BASELINE | nan | nan | nan |
-| quality | qwen2.5-1.5b | fp8 | eng_Latn | bpb | 0.8752953744196476 | PASS | belebele_flores_passages | 0.002 | nan |
-| quality | qwen2.5-1.5b | fp8 | guj_Gujr | bpb | 0.9643840860048537 | PASS | belebele_flores_passages | 0.014 | nan |
-| quality | qwen2.5-1.5b | fp8 | eng_Latn | belebele | 0.8022222222222222 | PASS | nan | nan | 0.012 |
-| quality | qwen2.5-1.5b | fp8 | guj_Gujr | belebele | 0.36666666666666664 | PASS | nan | nan | 0.007 |
-| quality | qwen2.5-1.5b | int4 | eng_Latn | bpb | 0.929596216352262 | FAIL | belebele_flores_passages | 0.056 | nan |
-| quality | qwen2.5-1.5b | int4 | guj_Gujr | bpb | 1.008186744531747 | PASS | belebele_flores_passages | 0.058 | nan |
-| quality | qwen2.5-1.5b | int4 | eng_Latn | belebele | 0.6744444444444444 | FAIL | nan | nan | 0.140 |
-| quality | qwen2.5-1.5b | int4 | guj_Gujr | belebele | 0.3333333333333333 | PASS | nan | nan | 0.040 |
-| quality | qwen2.5-1.5b | int8 | eng_Latn | bpb | 0.8747669836026352 | PASS | belebele_flores_passages | 0.001 | nan |
-| quality | qwen2.5-1.5b | int8 | guj_Gujr | bpb | 0.9513848711561912 | PASS | belebele_flores_passages | 0.001 | nan |
-| quality | qwen2.5-1.5b | int8 | eng_Latn | belebele | 0.8055555555555556 | PASS | nan | nan | 0.009 |
-| quality | qwen2.5-1.5b | int8 | guj_Gujr | belebele | 0.37222222222222223 | PASS | nan | nan | 0.001 |
-| quality | qwen2.5-3b | bf16 | eng_Latn | bpb | 0.8444457908560039 | BASELINE | belebele_flores_passages | nan | nan |
-| quality | qwen2.5-3b | bf16 | guj_Gujr | bpb | 0.9122676240687185 | BASELINE | belebele_flores_passages | nan | nan |
-| quality | qwen2.5-3b | bf16 | eng_Latn | belebele | 0.8977777777777778 | BASELINE | nan | nan | nan |
-| quality | qwen2.5-3b | bf16 | guj_Gujr | belebele | 0.49444444444444446 | BASELINE | nan | nan | nan |
-| quality | qwen2.5-3b | fp8 | eng_Latn | bpb | 0.8428455632897481 | PASS | belebele_flores_passages | -0.002 | nan |
-| quality | qwen2.5-3b | fp8 | guj_Gujr | bpb | 0.920830474111182 | PASS | belebele_flores_passages | 0.009 | nan |
-| quality | qwen2.5-3b | fp8 | eng_Latn | belebele | 0.8955555555555555 | PASS | nan | nan | 0.002 |
-| quality | qwen2.5-3b | fp8 | guj_Gujr | belebele | 0.5155555555555555 | PASS | nan | nan | -0.021 |
-| quality | qwen2.5-3b | int4 | eng_Latn | bpb | 0.8720263835808784 | PASS | belebele_flores_passages | 0.028 | nan |
-| quality | qwen2.5-3b | int4 | guj_Gujr | bpb | 0.9370440545264498 | PASS | belebele_flores_passages | 0.025 | nan |
-| quality | qwen2.5-3b | int4 | eng_Latn | belebele | 0.8644444444444445 | FAIL | nan | nan | 0.033 |
-| quality | qwen2.5-3b | int4 | guj_Gujr | belebele | 0.46444444444444444 | PASS | nan | nan | 0.030 |
-| quality | qwen2.5-3b | int8 | eng_Latn | bpb | 0.8422028497854985 | PASS | belebele_flores_passages | -0.002 | nan |
-| quality | qwen2.5-3b | int8 | guj_Gujr | bpb | 0.9140539429975233 | PASS | belebele_flores_passages | 0.002 | nan |
-| quality | qwen2.5-3b | int8 | eng_Latn | belebele | 0.8988888888888888 | PASS | nan | nan | -0.001 |
-| quality | qwen2.5-3b | int8 | guj_Gujr | belebele | 0.4911111111111111 | PASS | nan | nan | 0.003 |
-| quality | qwen2.5-7b | bf16 | eng_Latn | bpb | 0.8076939847419866 | BASELINE | belebele_flores_passages | nan | nan |
-| quality | qwen2.5-7b | bf16 | guj_Gujr | bpb | 0.9100209350159959 | BASELINE | belebele_flores_passages | nan | nan |
-| quality | qwen2.5-7b | bf16 | eng_Latn | belebele | 0.9144444444444444 | BASELINE | nan | nan | nan |
-| quality | qwen2.5-7b | bf16 | guj_Gujr | belebele | 0.5733333333333334 | BASELINE | nan | nan | nan |
-| quality | qwen2.5-7b | fp8 | eng_Latn | bpb | 0.811792551044509 | PASS | belebele_flores_passages | 0.004 | nan |
-| quality | qwen2.5-7b | fp8 | guj_Gujr | bpb | 0.9163621754676547 | PASS | belebele_flores_passages | 0.006 | nan |
-| quality | qwen2.5-7b | fp8 | eng_Latn | belebele | 0.9111111111111111 | PASS | nan | nan | 0.003 |
-| quality | qwen2.5-7b | fp8 | guj_Gujr | belebele | 0.5588888888888889 | PASS | nan | nan | 0.014 |
-| quality | qwen2.5-7b | int4 | eng_Latn | bpb | 0.8324015157363703 | PASS | belebele_flores_passages | 0.025 | nan |
-| quality | qwen2.5-7b | int4 | guj_Gujr | bpb | 0.9262151943624939 | PASS | belebele_flores_passages | 0.016 | nan |
-| quality | qwen2.5-7b | int4 | eng_Latn | belebele | 0.9066666666666666 | PASS | nan | nan | 0.008 |
-| quality | qwen2.5-7b | int4 | guj_Gujr | belebele | 0.5522222222222222 | PASS | nan | nan | 0.021 |
-| quality | qwen2.5-7b | int8 | eng_Latn | bpb | 0.8073571316060145 | PASS | belebele_flores_passages | -0.000 | nan |
-| quality | qwen2.5-7b | int8 | guj_Gujr | bpb | 0.9115242692640563 | PASS | belebele_flores_passages | 0.002 | nan |
-| quality | qwen2.5-7b | int8 | eng_Latn | belebele | 0.9133333333333333 | PASS | nan | nan | 0.001 |
-| quality | qwen2.5-7b | int8 | guj_Gujr | belebele | 0.5711111111111111 | PASS | nan | nan | 0.002 |
+| section | model | quant | lang | metric | value | pass_fail | wrong_script_rate | truncation_rate | source | abs_drop | rel_drop | abs_increase |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| quality | qwen2.5-1.5b | bf16 | guj_Gujr | chrf | 11.052255772673034 | BASELINE | 0.000 | 0.843 | nan | nan | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | eng_Latn | chrf | 27.42482804046601 | BASELINE | 0.000 | 0.021 | nan | nan | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | eng_Latn | bpb | 0.8737512485784896 | BASELINE | nan | nan | belebele_flores_passages | nan | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | guj_Gujr | bpb | 0.9506774587426222 | BASELINE | nan | nan | belebele_flores_passages | nan | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | eng_Latn | belebele | 0.8144444444444444 | BASELINE | nan | nan | nan | nan | nan | nan |
+| quality | qwen2.5-1.5b | bf16 | guj_Gujr | belebele | 0.37333333333333335 | BASELINE | nan | nan | nan | nan | nan | nan |
+| quality | qwen2.5-1.5b | fp8 | guj_Gujr | chrf | 11.390884516026764 | PASS | 0.000 | 0.805 | nan | -0.339 | -0.031 | nan |
+| quality | qwen2.5-1.5b | fp8 | eng_Latn | chrf | 26.99736436650037 | PASS | 0.000 | 0.033 | nan | 0.427 | 0.016 | nan |
+| quality | qwen2.5-1.5b | fp8 | eng_Latn | bpb | 0.8752953744196476 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.002 |
+| quality | qwen2.5-1.5b | fp8 | guj_Gujr | bpb | 0.9643840860048537 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.014 |
+| quality | qwen2.5-1.5b | fp8 | eng_Latn | belebele | 0.8022222222222222 | PASS | nan | nan | nan | 0.012 | nan | nan |
+| quality | qwen2.5-1.5b | fp8 | guj_Gujr | belebele | 0.36666666666666664 | PASS | nan | nan | nan | 0.007 | nan | nan |
+| quality | qwen2.5-1.5b | int4 | guj_Gujr | chrf | 11.329595433684588 | PASS | 0.000 | 0.703 | nan | -0.277 | -0.025 | nan |
+| quality | qwen2.5-1.5b | int4 | eng_Latn | chrf | 25.12983808204728 | FAIL | 0.000 | 0.059 | nan | 2.295 | 0.084 | nan |
+| quality | qwen2.5-1.5b | int4 | eng_Latn | bpb | 0.929596216352262 | FAIL | nan | nan | belebele_flores_passages | nan | nan | 0.056 |
+| quality | qwen2.5-1.5b | int4 | guj_Gujr | bpb | 1.008186744531747 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.058 |
+| quality | qwen2.5-1.5b | int4 | eng_Latn | belebele | 0.6744444444444444 | FAIL | nan | nan | nan | 0.140 | nan | nan |
+| quality | qwen2.5-1.5b | int4 | guj_Gujr | belebele | 0.3333333333333333 | PASS | nan | nan | nan | 0.040 | nan | nan |
+| quality | qwen2.5-1.5b | int8 | guj_Gujr | chrf | 11.08162013276576 | PASS | 0.000 | 0.817 | nan | -0.029 | -0.003 | nan |
+| quality | qwen2.5-1.5b | int8 | eng_Latn | chrf | 27.228450854843047 | PASS | 0.000 | 0.023 | nan | 0.196 | 0.007 | nan |
+| quality | qwen2.5-1.5b | int8 | eng_Latn | bpb | 0.8747669836026352 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.001 |
+| quality | qwen2.5-1.5b | int8 | guj_Gujr | bpb | 0.9513848711561912 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.001 |
+| quality | qwen2.5-1.5b | int8 | eng_Latn | belebele | 0.8055555555555556 | PASS | nan | nan | nan | 0.009 | nan | nan |
+| quality | qwen2.5-1.5b | int8 | guj_Gujr | belebele | 0.37222222222222223 | PASS | nan | nan | nan | 0.001 | nan | nan |
+| quality | qwen2.5-3b | bf16 | guj_Gujr | chrf | 16.320608232920357 | BASELINE | 0.003 | 0.625 | nan | nan | nan | nan |
+| quality | qwen2.5-3b | bf16 | eng_Latn | chrf | 41.04900792204121 | BASELINE | 0.000 | 0.001 | nan | nan | nan | nan |
+| quality | qwen2.5-3b | bf16 | eng_Latn | bpb | 0.8444457908560039 | BASELINE | nan | nan | belebele_flores_passages | nan | nan | nan |
+| quality | qwen2.5-3b | bf16 | guj_Gujr | bpb | 0.9122676240687185 | BASELINE | nan | nan | belebele_flores_passages | nan | nan | nan |
+| quality | qwen2.5-3b | bf16 | eng_Latn | belebele | 0.8977777777777778 | BASELINE | nan | nan | nan | nan | nan | nan |
+| quality | qwen2.5-3b | bf16 | guj_Gujr | belebele | 0.49444444444444446 | BASELINE | nan | nan | nan | nan | nan | nan |
+| quality | qwen2.5-3b | fp8 | guj_Gujr | chrf | 16.608641600315437 | PASS | 0.000 | 0.624 | nan | -0.288 | -0.018 | nan |
+| quality | qwen2.5-3b | fp8 | eng_Latn | chrf | 40.942745118827936 | PASS | 0.000 | 0.000 | nan | 0.106 | 0.003 | nan |
+| quality | qwen2.5-3b | fp8 | eng_Latn | bpb | 0.8428455632897481 | PASS | nan | nan | belebele_flores_passages | nan | nan | -0.002 |
+| quality | qwen2.5-3b | fp8 | guj_Gujr | bpb | 0.920830474111182 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.009 |
+| quality | qwen2.5-3b | fp8 | eng_Latn | belebele | 0.8955555555555555 | PASS | nan | nan | nan | 0.002 | nan | nan |
+| quality | qwen2.5-3b | fp8 | guj_Gujr | belebele | 0.5155555555555555 | PASS | nan | nan | nan | -0.021 | nan | nan |
+| quality | qwen2.5-3b | int4 | guj_Gujr | chrf | 14.798557372308126 | FAIL | 0.000 | 0.706 | nan | 1.522 | 0.093 | nan |
+| quality | qwen2.5-3b | int4 | eng_Latn | chrf | 38.566868006420584 | FAIL | 0.001 | 0.014 | nan | 2.482 | 0.060 | nan |
+| quality | qwen2.5-3b | int4 | eng_Latn | bpb | 0.8720263835808784 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.028 |
+| quality | qwen2.5-3b | int4 | guj_Gujr | bpb | 0.9370440545264498 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.025 |
+| quality | qwen2.5-3b | int4 | eng_Latn | belebele | 0.8644444444444445 | FAIL | nan | nan | nan | 0.033 | nan | nan |
+| quality | qwen2.5-3b | int4 | guj_Gujr | belebele | 0.46444444444444444 | PASS | nan | nan | nan | 0.030 | nan | nan |
+| quality | qwen2.5-3b | int8 | guj_Gujr | chrf | 16.412638243593122 | PASS | 0.002 | 0.604 | nan | -0.092 | -0.006 | nan |
+| quality | qwen2.5-3b | int8 | eng_Latn | chrf | 41.34040511082089 | PASS | 0.000 | 0.001 | nan | -0.291 | -0.007 | nan |
+| quality | qwen2.5-3b | int8 | eng_Latn | bpb | 0.8422028497854985 | PASS | nan | nan | belebele_flores_passages | nan | nan | -0.002 |
+| quality | qwen2.5-3b | int8 | guj_Gujr | bpb | 0.9140539429975233 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.002 |
+| quality | qwen2.5-3b | int8 | eng_Latn | belebele | 0.8988888888888888 | PASS | nan | nan | nan | -0.001 | nan | nan |
+| quality | qwen2.5-3b | int8 | guj_Gujr | belebele | 0.4911111111111111 | PASS | nan | nan | nan | 0.003 | nan | nan |
+| quality | qwen2.5-7b | bf16 | guj_Gujr | chrf | 24.51735167266841 | BASELINE | 0.001 | 0.208 | nan | nan | nan | nan |
+| quality | qwen2.5-7b | bf16 | eng_Latn | chrf | 48.083111043969346 | BASELINE | 0.001 | 0.000 | nan | nan | nan | nan |
+| quality | qwen2.5-7b | bf16 | eng_Latn | bpb | 0.8076939847419866 | BASELINE | nan | nan | belebele_flores_passages | nan | nan | nan |
+| quality | qwen2.5-7b | bf16 | guj_Gujr | bpb | 0.9100209350159959 | BASELINE | nan | nan | belebele_flores_passages | nan | nan | nan |
+| quality | qwen2.5-7b | bf16 | eng_Latn | belebele | 0.9144444444444444 | BASELINE | nan | nan | nan | nan | nan | nan |
+| quality | qwen2.5-7b | bf16 | guj_Gujr | belebele | 0.5733333333333334 | BASELINE | nan | nan | nan | nan | nan | nan |
+| quality | qwen2.5-7b | fp8 | guj_Gujr | chrf | 24.56925792810792 | PASS | 0.001 | 0.198 | nan | -0.052 | -0.002 | nan |
+| quality | qwen2.5-7b | fp8 | eng_Latn | chrf | 47.78586716645303 | PASS | 0.000 | 0.000 | nan | 0.297 | 0.006 | nan |
+| quality | qwen2.5-7b | fp8 | eng_Latn | bpb | 0.811792551044509 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.004 |
+| quality | qwen2.5-7b | fp8 | guj_Gujr | bpb | 0.9163621754676547 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.006 |
+| quality | qwen2.5-7b | fp8 | eng_Latn | belebele | 0.9111111111111111 | PASS | nan | nan | nan | 0.003 | nan | nan |
+| quality | qwen2.5-7b | fp8 | guj_Gujr | belebele | 0.5588888888888889 | PASS | nan | nan | nan | 0.014 | nan | nan |
+| quality | qwen2.5-7b | int4 | guj_Gujr | chrf | 23.349754925641165 | PASS | 0.000 | 0.220 | nan | 1.168 | 0.048 | nan |
+| quality | qwen2.5-7b | int4 | eng_Latn | chrf | 46.80232391671872 | PASS | 0.000 | 0.001 | nan | 1.281 | 0.027 | nan |
+| quality | qwen2.5-7b | int4 | eng_Latn | bpb | 0.8324015157363703 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.025 |
+| quality | qwen2.5-7b | int4 | guj_Gujr | bpb | 0.9262151943624939 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.016 |
+| quality | qwen2.5-7b | int4 | eng_Latn | belebele | 0.9066666666666666 | PASS | nan | nan | nan | 0.008 | nan | nan |
+| quality | qwen2.5-7b | int4 | guj_Gujr | belebele | 0.5522222222222222 | PASS | nan | nan | nan | 0.021 | nan | nan |
+| quality | qwen2.5-7b | int8 | guj_Gujr | chrf | 24.507502277087244 | PASS | 0.002 | 0.210 | nan | 0.010 | 0.000 | nan |
+| quality | qwen2.5-7b | int8 | eng_Latn | chrf | 48.031251028612935 | PASS | 0.000 | 0.000 | nan | 0.052 | 0.001 | nan |
+| quality | qwen2.5-7b | int8 | eng_Latn | bpb | 0.8073571316060145 | PASS | nan | nan | belebele_flores_passages | nan | nan | -0.000 |
+| quality | qwen2.5-7b | int8 | guj_Gujr | bpb | 0.9115242692640563 | PASS | nan | nan | belebele_flores_passages | nan | nan | 0.002 |
+| quality | qwen2.5-7b | int8 | eng_Latn | belebele | 0.9133333333333333 | PASS | nan | nan | nan | 0.001 | nan | nan |
+| quality | qwen2.5-7b | int8 | guj_Gujr | belebele | 0.5711111111111111 | PASS | nan | nan | nan | 0.002 | nan | nan |
 
 ### serving
 
@@ -299,14 +323,23 @@ _corpus: belebele_flores_
 | tokenizer | xlm-roberta | - | guj_Gujr | inflation_ratio_median | 1.4190925353716053 | PASS |
 
 
-## Known limitations and skipped items
+## System limitations
 
-- **chrF translation** was not run: FLORES is gated and not downloaded. BPB and Belebele cover the quality comparison instead.
+- **VRAM budget**: a single RTX 4090, 24 GB, run at gpu_memory_utilization 0.90 (~22 GB usable). Models above ~11B bf16 do not fit without quantization.
 
-- **INT4 calibration is thin** (~6k tokens, ~2% of the usual budget), so some INT4 quality loss (especially Gujarati) may come from weak calibration, not 4-bit itself. This also makes H5 weak evidence.
+- **Host RAM/WSL cap**: WSL sees ~31 GB; loading a ~29.5 GB bf16 model for quantization is unsafe.
 
-- **H4 is a floor effect**: Gujarati bf16 is already near the 0.25 chance floor on Belebele, so it has less room to degrade than English.
+- **Kernel gaps (sm_89)**: vLLM 0.34 FP8-KV kernels are unavailable without a CUDA toolkit (nvcc) to JIT-compile; the default flashinfer-native path also fails on this stack.
 
-- **FP8 KV-cache ablation did not run**: vLLM engine init failed on both attention backends (flashinfer-native crashes; FLASH_ATTN needs nvcc/CUDA toolkit, not installed). Recorded as unsupported on this vLLM 0.34 + sm_89 + Qwen2.5 stack.
 
-- **14B dropped from scope**: bf16 is ~29.5 GB, above the 24 GB budget, and its quantization carried unacceptable RAM risk (29.5 GB load vs 31 GB WSL limit). Its 'bf16 does not fit' result is analytic.
+## Future work
+
+- **chrF translation metric**: run once FLORES-200 access is granted. The harness (quality.py --metrics chrf) is ready; BPB and Belebele already cover quality here.
+
+- **Larger calibration sets**: rebuild INT4 calibration from Wikipedia (~262k-token budget vs the ~6k tokens used), then re-quantize INT4 and rerun the INT4 quality cells and H5.
+
+- **FP8 KV-cache ablation**: enable by installing a CUDA toolkit (nvcc) for the FLASH_ATTN backend, or by upgrading vLLM to a build with precompiled FP8-KV kernels. Script ready: scripts/retry_kvfp8.sh.
+
+- **14B model**: quantize using a GPU/CPU split or a second machine (bf16 ~29.5 GB exceeds the 24 GB budget and the WSL RAM cap).
+
+- **Second machine (RTX 5090)**: mirror the WSL stack, run the larger sizes, and merge results; never compare latency card-to-card.
