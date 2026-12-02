@@ -25,8 +25,9 @@ for SIZE in qwen2.5-1.5b qwen2.5-3b qwen2.5-7b; do
   if wait_for_server 8000 "$VPID" "$VLOG"; then
     grep -E "GPU KV cache size" "$VLOG" | tee -a "$LOG" || true
     for DIR in "en->gu" "gu->en"; do
-      # Gujarati output ~4x more tokens than English -> give ->gu a larger cap.
-      if [ "$DIR" = "en->gu" ]; then CAP=700; else CAP=200; fi
+      # Gujarati references reach ~1,900 Qwen tokens: en->gu needs 2048 (700 cut off valid
+      # translations). What still hits the cap is a runaway, reported as runaway_rate.
+      if [ "$DIR" = "en->gu" ]; then CAP=2048; else CAP=256; fi
       timeout 1500 python src/serve_bench.py --model "$TAG" --tokenizer "$HF" \
         --direction "$DIR" --tag "$TAG" --sweep $SWEEP --warmup 4 --measured $MEASURED --repeats $REPEATS \
         --max-tokens $CAP >> "$LOG" 2>&1 || say "[FAIL] $TAG $DIR natural"
