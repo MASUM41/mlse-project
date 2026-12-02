@@ -97,11 +97,16 @@ def main() -> None:
     emb = v * h * (1 if getattr(cfg, "tie_word_embeddings", False) else 2)
     est_gb = 2 * (L * per_layer + emb) / 1e9
     vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9 if torch.cuda.is_available() else 0
-    device_map = "auto" if est_gb < 0.8 * vram_gb else None
-    print(f"loading {args.model} (~{est_gb:.1f} GB bf16, vram {vram_gb:.1f} GB, device_map={device_map})")
+    load_kw: dict = {"device_map": "auto"}
+    if est_gb >= 0.8 * vram_gb:
+        # Too big for the GPU alone (e.g. 14B bf16 = 29.5 GB). Loading it all on the CPU needs
+        # nearly all system RAM; instead split it: ~60% of VRAM on the GPU, the rest on the CPU
+        # (accelerate offload; llmcompressor onloads layer by layer), capped below system RAM.
+        mem_gib = int(next(l.split()[1] for l in open("/proc/meminfo") if l.startswith("MemTotal")) / 1024 / 1024)
+        load_kw["max_memory"] = {0: f"{int(vram_gb * 0.6)}GiB", "cpu": f"{max(mem_gib - 8, 8)}GiB"}
+    print(f"loading {args.model} (~{est_gb:.1f} GB bf16, vram {vram_gb:.1f} GB, {load_kw})")
     t0 = time.perf_counter()
-    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype="auto", device_map=device_map,
-                                                 trust_remote_code=True)
+    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype="auto", trust_remote_code=True, **load_kw)
 
     kwargs = dict(model=model, recipe=build_recipe(method, args.group_size))
     n_calib = 0

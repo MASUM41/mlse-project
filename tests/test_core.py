@@ -157,9 +157,74 @@ def test_serving_helpers() -> None:
     check("summarize drops errors", s["n_errors"] == 1 and s["throughput_req_per_s"] == 0.5)
 
 
+def test_runaway_helpers() -> None:
+    print("test_runaway_helpers:")
+    from analyze_runaway import classify, dup_ngram_share, script_share
+
+    prose = "the quick brown fox jumps over the lazy dog while the cat sleeps on a warm mat"
+    loop = "ab cd ef gh " * 20
+    check("normal prose has ~no duplicate 4-grams", dup_ngram_share(prose) < 0.05)
+    check("repeated phrase is a loop", dup_ngram_share(loop) > 0.8)
+    check("gujarati script share", script_share("ગુજરાત ભારત", "gu") == 1.0 and script_share("hello", "gu") == 0.0)
+    check("stopped request", classify("stop", 0.9, 2000, 768, 1.0) == "stopped")
+    check("loop beats long reference", classify("length", 0.5, 2000, 768, 1.0) == "loop")
+    check("long reference -> cap_too_small", classify("length", 0.0, 900, 768, 1.0) == "cap_too_small")
+    check("wrong script -> wrong_language", classify("length", 0.0, 300, 768, 0.2) == "wrong_language")
+    check("fits, right script, no loop -> overlong", classify("length", 0.0, 300, 768, 0.95) == "overlong")
+
+
+def test_runaway_aware_serving() -> None:
+    print("test_runaway_aware_serving:")
+    import tempfile
+    import pandas as pd
+    import serve_bench as sb
+    import verdicts
+
+    check("en->gu default cap is 2048, gu->en 256", sb.CAP_DEFAULT == {"en->gu": 2048, "gu->en": 256})
+    check("ref_over_cap_rate counts refs near the cap",
+          sb.ref_over_cap_rate([100, 700, 2000], 768) == 2 / 3 and sb.ref_over_cap_rate([100, 200], 2048) == 0.0)
+
+    def req(e2e, n, trunc):
+        return {"error": None, "e2e": e2e, "ttft": 0.1, "tpot": 0.01, "n_output_tokens": n,
+                "n_prompt_tokens": 50, "truncated": trunc}
+    res = [req(10.0, 600, 0), req(12.0, 700, 0), req(32.0, 2048, 1), req(10.0, 650, 0)]
+    r = sb.summarize(res, 20.0, 1, 0.0)
+    check("runaway_rate = share that hit the cap", abs(r["runaway_rate"] - 0.25) < 1e-9)
+    check("stopped-only mean excludes the runaway", abs(r["e2e_stopped_mean"] - 32.0 / 3) < 1e-9)
+    check("stopped-only output tokens excludes the runaway", abs(r["mean_output_tokens_stopped"] - 650.0) < 1e-9)
+    check("all-request mean still includes it", abs(r["e2e_mean"] - 16.0) < 1e-9)
+
+    # H3 on stopped-only data, in a temp RAW_DIR
+    def row(direction, e2e_stopped, tok_stopped, runaway, ref_over=0.0, extra=None):
+        d = {"tag": "m_bf16", "direction": direction, "concurrency": 1, "length_matched": False,
+             "e2e_stopped_mean": e2e_stopped, "mean_output_tokens_stopped": tok_stopped, "runaway_rate": runaway,
+             "n_stopped": 40, "ref_over_cap_rate": ref_over, "latency_reportable": True}
+        d.update(extra or {})
+        return d
+    old = verdicts.RAW_DIR
+    with tempfile.TemporaryDirectory() as td:
+        verdicts.RAW_DIR = Path(td)
+        thr = {"latency": {"max_cap_limited_rate": 0.01}}
+        pd.DataFrame([row("en->gu", 10.0, 650, 0.26), row("gu->en", 1.6, 97, 0.0)]).to_csv(Path(td) / "serving_m_bf16_a.csv", index=False)
+        v = verdicts.h3_verdict(thr)
+        check("H3 passes on stopped-only ratios", v["status"] == "PASS")
+        check("H3 reports the runaway rate", v["per_config"]["m_bf16"]["runaway_rate_en_gu"] == 0.26)
+        pd.DataFrame([row("en->gu", 10.0, 650, 0.26, ref_over=0.36), row("gu->en", 1.6, 97, 0.0)]).to_csv(Path(td) / "serving_m_bf16_a.csv", index=False)
+        v = verdicts.h3_verdict(thr)
+        check("cap-limited config is excluded, not failed", v["status"] == "NO_DATA" and "m_bf16" in v["excluded"])
+        # old-format CSV (no stopped-only columns) is excluded
+        pd.DataFrame([{"tag": "m_bf16", "direction": "en->gu", "concurrency": 1, "length_matched": False, "e2e_mean": 5.0,
+                       "mean_output_tokens": 500, "latency_reportable": True},
+                      {"tag": "m_bf16", "direction": "gu->en", "concurrency": 1, "length_matched": False, "e2e_mean": 1.0,
+                       "mean_output_tokens": 90, "latency_reportable": True}]).to_csv(Path(td) / "serving_m_bf16_a.csv", index=False)
+        v = verdicts.h3_verdict(thr)
+        check("old-format serving CSV is excluded with a reason", v["status"] == "NO_DATA" and "rerun" in v["excluded"]["m_bf16"])
+    verdicts.RAW_DIR = old
+
+
 if __name__ == "__main__":
     for t in (test_memory, test_memory_clamps, test_stats, test_belebele, test_quality_helpers,
-              test_max_len_clamp, test_serving_helpers):
+              test_max_len_clamp, test_serving_helpers, test_runaway_helpers, test_runaway_aware_serving):
         t()
     print()
     if FAILS:

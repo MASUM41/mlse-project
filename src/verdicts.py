@@ -37,7 +37,9 @@ def load_quality() -> list[dict]:
 def load_serving():
     import pandas as pd
 
-    frames = [pd.read_csv(p) for p in RAW_DIR.glob("serving_*.csv")]
+    # Diagnostic and test runs (runaway check, smoke, one-off fixes) are not grid results.
+    skip = ("serving_runaway_", "serving_smoke", "serving_finaltest", "serving_fixtest", "serving_truncfix")
+    frames = [pd.read_csv(p) for p in RAW_DIR.glob("serving_*.csv") if not p.name.startswith(skip)]
     return pd.concat(frames, ignore_index=True) if frames else None
 
 
@@ -110,10 +112,13 @@ def h2_verdict(thr: dict) -> dict:
 # H3 (Exp 3)
 # ---------------------------------------------------------------------------
 def h3_verdict(thr: dict) -> dict:
-    """At concurrency 1: (e2e en->gu / e2e gu->en) / (output tok en->gu / gu->en) in [0.7, 1.3].
+    """At concurrency 1: (stopped-only e2e en->gu / gu->en) / (stopped-only output tokens en->gu / gu->en)
+    in [0.7, 1.3].
 
-    Both directions translate the same FLORES content, so the gu-output request
-    and the en-output request differ mainly by how many tokens the answer costs.
+    Uses only requests that ended on their own. Runaways (loops that run to max_tokens) have a
+    latency set by the cap, not by the language, so including them makes the ratio meaningless.
+    The runaway rate is reported next to the verdict. A config is excluded (not failed) when
+    its cap was too small for the references, or when it predates the stopped-only columns.
     """
     df = load_serving()
     if df is None or df.empty:
@@ -121,21 +126,32 @@ def h3_verdict(thr: dict) -> dict:
     df = df[(df.concurrency == 1) & (~df.length_matched.astype(bool))]
     if "latency_reportable" in df.columns:
         df = df[df.latency_reportable.astype(bool)]
-    per_tag = {}
+    cap_limit = thr["latency"].get("max_cap_limited_rate", 0.01)
+    per_tag, excluded = {}, {}
     for tag, g in df.groupby("tag"):
         a, b = g[g.direction == "en->gu"], g[g.direction == "gu->en"]
         if a.empty or b.empty:
             continue
-        obs = a.e2e_mean.mean() / b.e2e_mean.mean()
-        tok = a.mean_output_tokens.mean() / b.mean_output_tokens.mean()
+        if "e2e_stopped_mean" not in g.columns or a.e2e_stopped_mean.isna().all() or b.e2e_stopped_mean.isna().all():
+            excluded[tag] = "old format (no stopped-only columns) or nothing stopped: rerun with the current serve_bench"
+            continue
+        if a.ref_over_cap_rate.max() > cap_limit or b.ref_over_cap_rate.max() > cap_limit:
+            excluded[tag] = "cap too small for the reference translations"
+            continue
+        obs = a.e2e_stopped_mean.mean() / b.e2e_stopped_mean.mean()
+        tok = a.mean_output_tokens_stopped.mean() / b.mean_output_tokens_stopped.mean()
         r = obs / tok if tok else float("nan")
         per_tag[tag] = {"observed_latency_ratio": round(obs, 3), "output_token_ratio": round(tok, 3),
-                        "ratio_of_ratios": round(r, 3), "pass": bool(0.7 <= r <= 1.3)}
+                        "ratio_of_ratios": round(r, 3), "pass": bool(0.7 <= r <= 1.3),
+                        "runaway_rate_en_gu": round(float(a.runaway_rate.mean()), 3),
+                        "runaway_rate_gu_en": round(float(b.runaway_rate.mean()), 3),
+                        "n_stopped_en_gu": int(a.n_stopped.sum()), "n_stopped_gu_en": int(b.n_stopped.sum())}
     if not per_tag:
-        return {"hypothesis": "H3", "status": "NO_DATA"}
+        return {"hypothesis": "H3", "status": "NO_DATA", "excluded": excluded}
     k = sum(v["pass"] for v in per_tag.values())
     status = "PASS" if k == len(per_tag) else ("FAIL" if k == 0 else "MIXED")
-    return {"hypothesis": "H3", "status": status, "passed": f"{k}/{len(per_tag)}", "per_config": per_tag}
+    return {"hypothesis": "H3", "status": status, "passed": f"{k}/{len(per_tag)}",
+            "basis": "stopped requests only", "per_config": per_tag, "excluded": excluded}
 
 
 # ---------------------------------------------------------------------------

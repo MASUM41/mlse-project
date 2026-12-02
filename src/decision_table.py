@@ -65,8 +65,13 @@ def build_serving_section(df, thr: dict) -> list[dict]:
     for (tag, direction, gpu), g in df.groupby(["tag", "direction", "gpu"]):
         lim = lat["p95_e2e_seconds_max"].get(gpu, float("inf"))
         reportable = bool(g.get("latency_reportable", True).all()) if "latency_reportable" in g else True
-        lvl = g.groupby("concurrency").agg(e2e_p95=("e2e_p95", "mean"), trunc=("truncation_rate", "mean"),
-                                           preempt=("preemptions", "sum"), thr=("throughput_req_per_s", "mean"))
+        new_fmt = "runaway_rate" in g.columns and g["runaway_rate"].notna().any()
+        aggs = dict(e2e_p95=("e2e_p95", "mean"), trunc=("truncation_rate", "mean"),
+                    preempt=("preemptions", "sum"), thr=("throughput_req_per_s", "mean"))
+        if new_fmt:
+            aggs.update(runaway=("runaway_rate", "mean"), e2e_stopped_p95=("e2e_stopped_p95", "mean"),
+                        cap_limited=("ref_over_cap_rate", "max"))
+        lvl = g.groupby("concurrency").agg(**aggs)
         knee = next((int(c) for c, r in lvl.iterrows() if r.e2e_p95 > lim or (r.preempt or 0) > 0), None)
         size, _, quant = tag.rpartition("_")
         lang = TARGET[direction]
@@ -76,12 +81,18 @@ def build_serving_section(df, thr: dict) -> list[dict]:
             if n not in lvl.index:
                 continue
             r = lvl.loc[n]
-            if r.trunc > lat["max_truncation_rate"]:
-                pf = "INVALID_TRUNCATION"
+            if new_fmt:
+                # v2 rule: invalid only if the cap cannot hold the reference; loops are a finding
+                pf = "INVALID_CAP" if r.cap_limited > lat["max_cap_limited_rate"] else ("PASS" if r.e2e_p95 <= lim else "FAIL")
             else:
-                pf = "PASS" if r.e2e_p95 <= lim else "FAIL"
+                pf = "INVALID_TRUNCATION" if r.trunc > lat["max_truncation_rate"] else ("PASS" if r.e2e_p95 <= lim else "FAIL")
             rows.append(_row("serving", size or tag, quant, lang, f"e2e_p95_at_{n}", float(r.e2e_p95), pf,
                              gpu=gpu, latency_reportable=reportable, throughput_req_per_s=float(r.thr)))
+            if new_fmt:
+                rows.append(_row("serving", size or tag, quant, lang, f"runaway_rate_at_{n}", float(r.runaway), "n/a",
+                                 gpu=gpu, latency_reportable=reportable))
+                rows.append(_row("serving", size or tag, quant, lang, f"e2e_p95_stopped_at_{n}", float(r.e2e_stopped_p95),
+                                 "n/a", gpu=gpu, latency_reportable=reportable))
     return rows
 
 
@@ -140,7 +151,7 @@ def build_summary(rows: list[dict], thr: dict) -> list[dict]:
             qual = sub[sub.section == "quality"].pass_fail.astype(str)
             serv = sub[(sub.section == "serving") & sub.metric.str.startswith("e2e_p95")]
             if "latency_reportable" in serv:
-                serv = serv[serv.latency_reportable.fillna(True).astype(bool)]
+                serv = serv[serv.latency_reportable.astype("boolean").fillna(True).astype(bool)]
             q_ok = None if qual.empty else not any(s.startswith("FAIL") or "WRONG_SCRIPT" in s for s in qual)
             s_ok = None if serv.empty else all(serv.pass_fail == "PASS")
             verdict = "PENDING" if q_ok is None or s_ok is None else ("SERVES" if q_ok and s_ok else "NO")
