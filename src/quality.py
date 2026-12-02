@@ -508,15 +508,23 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--limit", type=int, default=None, help="first N items per set (smoke runs)")
     ap.add_argument("--out", required=True, help="results/raw/<out>.json")
     ap.add_argument("--force", action="store_true", help="recompute even if output exists")
+    ap.add_argument("--merge", action="store_true",
+                    help="keep existing keys and only add/replace the requested metrics")
     return ap.parse_args(argv)
 
 
 def main(argv=None) -> None:
     args = parse_args(argv)
     out_path = RAW_DIR / f"{args.out}.json"
-    if out_path.exists() and not args.force:
-        print(f"[skip] {out_path} exists (use --force)")
-        return
+    merge_existing = None
+    if out_path.exists():
+        if args.merge:
+            import json as _json
+
+            merge_existing = _json.loads(out_path.read_text(encoding="utf-8"))
+        elif not args.force:
+            print(f"[skip] {out_path} exists (use --force or --merge)")
+            return
 
     exp_cfg = load_config("experiments")
     seed = exp_cfg.get("seed", 0)
@@ -532,6 +540,11 @@ def main(argv=None) -> None:
         "backend": be.name, "machine": current_machine(), "limit": args.limit,
         "timings_s": {"load": load_s},
     }
+    if merge_existing:
+        # start from the existing record so unspecified metrics are preserved
+        result = merge_existing
+        result.setdefault("timings_s", {})["load"] = load_s
+        result["backend"] = be.name
     if "bpb" in args.metrics:
         texts, src = load_bpb_texts()
         if texts:

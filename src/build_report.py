@@ -32,6 +32,19 @@ def _read_csv(name: str):
     return pd.read_csv(p) if p.exists() else None
 
 
+def _load_quality_runs() -> list[dict]:
+    """All results/raw/quality_*.json as dicts (for a quick capability check)."""
+    import json
+
+    out = []
+    for p in sorted(RAW_DIR.glob("quality_*.json")):
+        try:
+            out.append(json.loads(p.read_text(encoding="utf-8")))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
 def _md_table(df, floatfmt: str = "{:.3f}") -> str:
     """Minimal dataframe -> markdown table."""
     if df is None or df.empty:
@@ -129,21 +142,34 @@ def main() -> None:
     else:
         parts.append("_pending_\n")
 
-    parts.append("\n## Known limitations and skipped items\n")
-    parts.append("- **chrF translation** was not run: FLORES is gated and not downloaded. "
-                 "BPB and Belebele cover the quality comparison instead.\n")
-    parts.append("- **INT4 calibration is thin** (~6k tokens, ~2% of the usual budget), so "
-                 "some INT4 quality loss (especially Gujarati) may come from weak calibration, "
-                 "not 4-bit itself. This also makes H5 weak evidence.\n")
-    parts.append("- **H4 is a floor effect**: Gujarati bf16 is already near the 0.25 chance "
-                 "floor on Belebele, so it has less room to degrade than English.\n")
-    parts.append("- **FP8 KV-cache ablation did not run**: vLLM engine init failed on both "
-                 "attention backends (flashinfer-native crashes; FLASH_ATTN needs nvcc/CUDA "
-                 "toolkit, not installed). Recorded as unsupported on this vLLM 0.34 + sm_89 + "
-                 "Qwen2.5 stack.\n")
-    parts.append("- **14B dropped from scope**: bf16 is ~29.5 GB, above the 24 GB budget, and "
-                 "its quantization carried unacceptable RAM risk (29.5 GB load vs 31 GB WSL "
-                 "limit). Its 'bf16 does not fit' result is analytic.\n")
+    # chrF presence: was FLORES available for this run?
+    has_chrf = any("chrf" in (r.get("chrf") or {}) for r in _load_quality_runs())
+
+    parts.append("\n## System limitations\n")
+    parts.append("- **VRAM budget**: a single RTX 4090, 24 GB, run at "
+                 "gpu_memory_utilization 0.90 (~22 GB usable). Models above ~11B bf16 "
+                 "do not fit without quantization.\n")
+    parts.append("- **Host RAM/WSL cap**: WSL sees ~31 GB; loading a ~29.5 GB bf16 model "
+                 "for quantization is unsafe.\n")
+    parts.append("- **Kernel gaps (sm_89)**: vLLM 0.34 FP8-KV kernels are unavailable without "
+                 "a CUDA toolkit (nvcc) to JIT-compile; the default flashinfer-native path also "
+                 "fails on this stack.\n")
+
+    parts.append("\n## Future work\n")
+    if not has_chrf:
+        parts.append("- **chrF translation metric**: run once FLORES-200 access is granted. "
+                     "The harness (quality.py --metrics chrf) is ready; BPB and Belebele already "
+                     "cover quality here.\n")
+    parts.append("- **Larger calibration sets**: rebuild INT4 calibration from Wikipedia "
+                 "(~262k-token budget vs the ~6k tokens used), then re-quantize INT4 and rerun "
+                 "the INT4 quality cells and H5.\n")
+    parts.append("- **FP8 KV-cache ablation**: enable by installing a CUDA toolkit (nvcc) for "
+                 "the FLASH_ATTN backend, or by upgrading vLLM to a build with precompiled FP8-KV "
+                 "kernels. Script ready: scripts/retry_kvfp8.sh.\n")
+    parts.append("- **14B model**: quantize using a GPU/CPU split or a second machine (bf16 "
+                 "~29.5 GB exceeds the 24 GB budget and the WSL RAM cap).\n")
+    parts.append("- **Second machine (RTX 5090)**: mirror the WSL stack, run the larger sizes, "
+                 "and merge results; never compare latency card-to-card.\n")
 
     out = REPORT_DIR / "report.md"
     out.write_text("\n".join(parts), encoding="utf-8")

@@ -102,40 +102,34 @@ gpus:
     vram_gb: 24
     compute_capability: "8.9"
     role: primary
+  # --- future work: secondary cards / second machine ---
   rtx_5080:
     index: 1
     vram_gb: 16
     compute_capability: "12.0"
-    role: secondary
-    enabled: false            # not installed yet (section 9)
+    role: future_work
+    enabled: false
   rtx_5090:
-    index: 0                  # on its own machine (machine B)
-    vram_gb: 32               # verify on the card (a "30 GB" report is unconfirmed)
+    index: 0                  # on its own machine
+    vram_gb: 32
     compute_capability: "12.0"
-    role: secondary
-    enabled: false            # enable after tomorrow's verification
+    role: future_work
+    enabled: false
 
 # -----------------------------------------------------------------------------
-# Two-machine sharding (section 9). Grid splits BY MODEL SIZE so each machine
-# caches only its own checkpoints; 14B bf16 (~29 GB) fits only on machine B.
-# Guardrail: latency is only REPORTABLE from machine A. Machine B contributes
-# throughput + the "what fits above 24 GB" boundary, never compared card-to-card.
+# Two-machine sharding (section 9) -> FUTURE WORK.
+# Kept for reference; the study ran entirely on machine A (rtx_4090).
 # -----------------------------------------------------------------------------
 machines:
+  future_work: true
+  note: "second-machine sharding not run; all results are from machine A (rtx_4090)"
   A:
     gpu: rtx_4090
     vram_gb: 24
-    models: [qwen2.5-1.5b, qwen2.5-3b]
+    models: [qwen2.5-1.5b, qwen2.5-3b, qwen2.5-7b]
     latency_reportable: true
     results_role: primary
-  B:
-    gpu: rtx_5090
-    vram_gb: 32
-    models: [qwen2.5-7b, qwen2.5-14b]
-    latency_reportable: false
-    results_role: secondary
-    note: "never compare latency card-to-card; report the 32 GB fit boundary only"
   sync:
-    method: "usb_or_cloud"     # copy repo to B, copy results/raw back
-    merge: "manual_copy"       # scripts/merge_results.ps1
+    method: "usb_or_cloud"
+    merge: "manual_copy"
 
