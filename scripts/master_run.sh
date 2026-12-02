@@ -141,11 +141,15 @@ for S in $SIZES_SERVE_BF16; do run_serving "$S" bf16; done
 say "##### 2. 7B quantized serving #####"
 for Q in $SERVE_QUANTS; do run_serving qwen2.5-7b "$Q"; done
 
-say "##### 3. 14B: quantize, quality, serving #####"
-for Q in fp8 int4 int8; do
-  run_quality qwen2.5-14b "$Q"
-  case " $SERVE_QUANTS " in *" $Q "*) run_serving qwen2.5-14b "$Q" ;; esac
-done
+if [ "${SKIP_14B:-1}" != 1 ]; then
+  say "##### 3. 14B: quantize, quality, serving #####"
+  for Q in fp8 int4 int8; do
+    run_quality qwen2.5-14b "$Q"
+    case " $SERVE_QUANTS " in *" $Q "*) run_serving qwen2.5-14b "$Q" ;; esac
+  done
+else
+  say "##### 3. 14B: skipped (SKIP_14B=1; bf16 exceeds 24 GB budget) #####"
+fi
 
 if [ "$SMALL_QUANT_SERVING" = 1 ]; then
   say "##### 4. 3B and 1.5B quantized serving #####"
