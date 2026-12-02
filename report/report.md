@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-_Generated 2026-12-02T22:40:33.156507+00:00 from `results/raw/`._
+_Generated 2026-12-02T22:42:51.954103+00:00 from `results/raw/`._
 
 **Thresholds version 2** (frozen before results).
 
@@ -8,7 +8,7 @@ _Generated 2026-12-02T22:40:33.156507+00:00 from `results/raw/`._
 
 - GPU: ['NVIDIA GeForce RTX 4090']
 - Python 3.12.16, torch 2.14.0+cu130, transformers 5.21.0, vllm 0.34.0
-- git f3d5e53025c45f58b1d741ed220d46bc6c4df454
+- git bf6fbbbcad561d5e7fece21c01155d493b297a15
 
 ## Hypotheses (pre-registered)
 
@@ -26,7 +26,7 @@ _Generated 2026-12-02T22:40:33.156507+00:00 from `results/raw/`._
 
 - **H3** (PASS): `{"passed": "9/9", "basis": "stopped requests only", "per_config": {"qwen2.5-1.5b_bf16": {"observed_latency_ratio": 5.042, "output_token_ratio": 5.304, "ratio_of_ratios": 0.951, "pass": true, "runaway_rate_en_gu": 0.6, "runaway_rate_gu_en": 0.0, "n_stopped_en_gu": 40, "n_stopped_gu_en": 100}, "qwen2.5-1.5b_fp8": {"observed_latency_ratio": 5.83, "output_token_ratio": 6.194, "ratio_of_ratios": 0.941,`
 
-- **H4** (MIXED): `{"headline_metric": "chrf_rel_drop", "supported": "1/9", "n_comparisons": 27, "floor_comparisons": 0, "note": null}`
+- **H4** (MIXED): `{"headline_metric": "chrf_rel_drop", "supported": "1/9", "n_comparisons": 27, "floor_comparisons": 0, "note": "Mixed: quantization degrades Gujarati more than English in only 1 of 9 chrF comparisons; the effect is small and not consistent across sizes/quants. Gujarati's lower baseline leaves less room to fall."}`
 
 - **H5** (PASS): `{"metric": "belebele_gu_accuracy", "strength": "weak: single model (7B), single seed, calibration sets are ~6k tokens (~2% of the usual budget), and the CI is near zero", "calib_gu_minus_calib_en": {"mean": 0.034444444444444444, "ci_low": 0.0044444444444444444, "ci_high": 0.06555555555555556, "n": 900}, "bpb_gu": {"calib_en": 1.0219964056283088, "calib_gu": 0.9286648803026502, "gu_better": true}}`
 

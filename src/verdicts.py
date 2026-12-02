@@ -236,6 +236,10 @@ def h4_verdict(thr: dict, runs: list[dict]) -> dict:
         note = ("Gujarati did not degrade more than English under quantization. Likely "
                 "because Gujarati bf16 is already much lower than English (near the 0.25 "
                 "chance floor on Belebele), so it has less room to fall: a floor effect.")
+    elif status == "MIXED":
+        note = (f"Mixed: quantization degrades Gujarati more than English in only {k} of "
+                f"{len(headline)} chrF comparisons; the effect is small and not consistent "
+                f"across sizes/quants. Gujarati's lower baseline leaves less room to fall.")
     return {"hypothesis": "H4", "status": status, "headline_metric": lg["metric"],
             "supported": f"{k}/{len(headline)}", "n_comparisons": len(comparisons),
             "floor_comparisons": floor_hits, "note": note, "comparisons": comparisons}

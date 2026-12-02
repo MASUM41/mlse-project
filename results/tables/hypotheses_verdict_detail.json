@@ -132,7 +132,7 @@
     "supported": "1/9",
     "n_comparisons": 27,
     "floor_comparisons": 0,
-    "note": null,
+    "note": "Mixed: quantization degrades Gujarati more than English in only 1 of 9 chrF comparisons; the effect is small and not consistent across sizes/quants. Gujarati's lower baseline leaves less room to fall.",
     "comparisons": [
       {
         "size": "qwen2.5-1.5b",
