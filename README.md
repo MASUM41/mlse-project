@@ -1,92 +1,192 @@
-# gujarati-24gb
+# Gujarati vs English under a 24 GB GPU limit
 
-Gujarati vs English under a hard 24 GB GPU limit. **Nothing is trained or
-fine-tuned.** Pretrained models are downloaded, quantized (one-shot
-post-training), and measured.
+**Repo:** `MASUM41/mlse-project` (branch `gpu-pipeline-fixes`)
+**Hardware:** one RTX 4090 (24 GB, sm_89), WSL2 Ubuntu, vLLM 0.34, llmcompressor.
 
-**Question.** On one GPU with a fixed memory budget, as model size shrinks and
-weights are quantized harder, what breaks first for Gujarati — memory, latency,
-or quality? Is that different from English?
+> Nothing is trained or fine-tuned. Pretrained models are downloaded, quantized
+> (one-shot post-training), and measured. Every hypothesis was frozen **before**
+> any experiment ran.
 
-## Environment (this machine, verified)
+---
 
-| | |
+## 1. Problem statement & approach
+
+**Question.** On one GPU with a fixed 24 GB memory budget, as model size shrinks
+and weights are quantized harder, **what breaks first for Gujarati — memory,
+latency, or quality — and is that different from English?**
+
+Gujarati is a low-resource language. The suspicion going in is that it pays a
+"token tax": a Gujarati sentence becomes far more tokens than the same English
+sentence, and since GPU cost scales with tokens, Gujarati users may silently get
+worse latency and fewer concurrent users. Whether **quality** (translation,
+comprehension) also degrades *specifically* under quantization was the open question.
+
+**Approach.** Answer with **five pre-registered, falsifiable hypotheses** whose
+pass/fail rules were frozen in `configs/thresholds.yaml` before any data existed.
+Null results count as findings.
+
+| # | Hypothesis |
 |---|---|
-| Primary GPU | RTX 4090, 24 GB, driver 610.88, CUDA 13.3, sm_89 |
-| CPU-side Python | native Windows, 3.13.15, torch 2.11.0+cu128, transformers 5.16.1 |
-| GPU-side Python | **WSL2 Ubuntu 26.04** (vLLM has no Windows wheel; WSL GPU passthrough works) |
-| vLLM | 0.34.0 (install in WSL2, Python 3.11/3.12) |
-| Secondary GPU | RTX 5080 16 GB — **not installed yet** (section 9 arithmetic-only) |
+| H1 | Gujarati costs >2× the tokens of English, with a large spread between tokenizers |
+| H2 | Gujarati uses proportionally more KV cache, so fewer requests fit concurrently |
+| H3 | Per-sentence latency is worse for Gujarati by roughly the token ratio |
+| H4 | Quantization degrades Gujarati more than English (relative drop) |
+| H5 | English calibration data hurts Gujarati more than Gujarati calibration data |
 
-## Two hard constraints
+---
 
-1. **GPU work runs in WSL2, not native Windows.** vLLM ships `manylinux` wheels
-   only. Native Windows Python handles Exp 1 + stats + plots; everything on GPU
-   runs in WSL2.
-2. **The 4090 must be headless for memory/latency claims.** In WDDM display mode
-   the desktop already consumes ~5 GB, which would make the 24 GB budget a lie.
-   `scripts/01_env_check.sh` prints idle VRAM; a run is only valid if idle
-   < 1 GB (see `configs/thresholds.yaml: headless_max_idle_gb`).
-
-## Layout
+## 2. Repo structure
 
 ```
-configs/   models.yaml experiments.yaml thresholds.yaml
-data/      raw/ processed/             (downloaded; not committed)
-src/       tokenizers_eval.py memory.py quality.py serve_bench.py quantize.py stats.py utils.py
-scripts/   01_env_check 02_download_data 03_serving 04_quality_grid 05_calibration
-results/   raw/ (append-only) tables/
-notebooks/ 01_token_inflation 02_plots 03_decision_table
-figures/ report/ logs/
+gujarati-24gb/
+├── configs/
+│   ├── thresholds.yaml        # PASS/FAIL rules for H1-H5 (frozen before results)
+│   ├── models.yaml            # model registry + grid sizes (14B marked 'future')
+│   └── experiments.yaml       # prompt templates, decode, data, serving, GPUs
+├── data/
+│   ├── raw/                   # downloads (FLORES, Belebele)
+│   └── processed/             # aligned en/gu text, Belebele MCQ, calibration sets
+├── src/
+│   ├── tokenizers_eval.py     # E1: tokenizer inflation
+│   ├── memory.py              # E2: KV/memory arithmetic + vLLM KV validation
+│   ├── serve_bench.py         # E3: streaming serving benchmark
+│   ├── quality.py             # E4: BPB, Belebele, chrF (vLLM + HF backends)
+│   ├── quantize.py            # llmcompressor fp8/int8/int4
+│   ├── build_calibration.py   # calibration-set builder (equal-token sets)
+│   ├── verdicts.py            # H1-H5 verdicts (paired bootstrap)
+│   ├── decision_table.py      # join everything into the decision table
+│   ├── stats.py               # paired bootstrap, CIs of differences
+│   └── utils.py               # manifests, seeding, machine tagging
+├── scripts/
+│   ├── 06_smoke.sh            # end-to-end gate before any long run
+│   ├── master_run.sh          # the offline overnight driver (resumable)
+│   ├── run_chrf.sh            # chrF pass over the quality grid
+│   ├── status_bar.sh / status_chrf.sh  # read-only progress bars
+│   └── wsl_*.sh               # env setup, toolchain (no-sudo gcc via micromamba)
+├── results/
+│   ├── raw/                   # 12 quality JSONs, 54 serving CSVs (append-only)
+│   └── tables/                # verdicts, decision table, tokenizer summaries
+├── figures/                   # generated plots
+├── report/
+│   ├── report.md              # auto-generated full report
+│   └── summary.md             # narrative final summary
+└── logs/                      # per-run manifests + run logs
 ```
 
-## Order of work (section 12)
+---
+
+## 3. Methodology
+
+- **Family:** Qwen2.5-**Instruct** at **1.5B / 3B / 7B** (bf16 fits 24 GB). Instruct
+  chosen because base models do not terminate (≈100% truncation).
+- **Quants:** bf16, fp8, int8, int4 (GPTQ), via **llmcompressor → vLLM**, one library
+  so the serving engine is not a confound.
+- **Budget:** `gpu_memory_utilization = 0.90` (~22 GB), GPU headless, greedy decoding
+  (temperature 0), fixed seeds.
+- **Experiments:**
+  - **E1 Tokenizers** — tokens/sentence gu vs en across 8 tokenizers.
+  - **E2 Memory** — `kv = 2·layers·kv_heads·head_dim·bytes` → predicted concurrency.
+  - **E3 Serving** — streaming benchmark, concurrency sweep, natural + length-matched.
+  - **E4 Quality** — BPB (bits/byte), Belebele accuracy, chrF++ en↔gu (FLORES).
+  - **E5 Calibration ablation** — INT4 with en/gu/mix calibration (equal token counts).
+- **Stats:** paired bootstrap (same resample indices for baseline and candidate),
+  95% CI of the **difference**.
+
+---
+
+## 4. Analysis
+
+| H | Verdict | Evidence |
+|---|---|---|
+| **H1** | ✅ PASS | gu/en token ratio 6.9–12.4× (median 8.69×); Indic tokenizers 1.2× |
+| **H2** | ✅ PASS | predicted concurrency gu ≈ 0.178× en; 7B preemptions at c128 vs fp8 c256 |
+| **H3** | ✅ PASS (9/9) | latency ratio ≈ token ratio (ratio-of-ratios ≈ 0.95) |
+| **H4** | 🟡 MIXED | gu degrades more in only 1/9 chrF comparisons; floor effect |
+| **H5** | ✅ PASS (weak) | gu-calib Belebele 0.554 vs en-calib 0.520, CI excludes 0 |
+
+---
+
+## 5. Results
+
+### Tokenizer inflation (E1)
+| Tokenizer | Median gu/en | Note |
+|---|---|---|
+| IndicBERT-v2 | **1.19×** | best |
+| Sarvam | 1.22× | |
+| XLM-RoBERTa | 1.42× | |
+| **Qwen2.5** (used) | **6.88×** | our cost |
+| Mistral | 8.69× | |
+| GPT-2 byte-level | 12.36× | 87% of gu tokens are fragments |
+
+### Serving (E3) — en→gu
+| Model | e2e p95 @ c1 | runaway | thr @ c128 | preemptions |
+|---|---|---|---|---|
+| 1.5B bf16 | 8.7 s | 60% | 8.2 req/s | none |
+| 3B bf16 | 15.7 s | 62% | 4.7 req/s | 256 |
+| **7B bf16** | **32.4 s** | **26%** | 3.3 req/s | 128 |
+| 7B fp8 | 22.6 s | 24% | 4.7 req/s | 256 |
+| 7B int4 | 12.1 s | 26% | 4.8 req/s | none |
+
+Small models ramble (60–62% hit the cap); 7B is well-behaved (26%). FP8 relieves memory pressure measurably.
+
+### Quality (E4)
+**chrF++ (en→gu / gu→en):**
+| Model | bf16 | fp8 | int8 | int4 |
+|---|---|---|---|---|
+| 1.5B | 11.1 / 27.4 | 11.4 / 27.0 | 11.1 / 27.2 | 11.3 / 25.1 |
+| 3B | 16.3 / 41.0 | 16.6 / 40.9 | 16.4 / 41.3 | 14.8 / 38.6 |
+| 7B | 24.5 / 48.1 | 24.6 / 47.8 | 24.5 / 48.0 | 23.3 / 46.8 |
+
+**Belebele (en / gu, chance 0.25):**
+| Model | bf16 | int4 |
+|---|---|---|
+| 1.5B | 0.814 / 0.373 | 0.674 / 0.333 |
+| 3B | 0.898 / 0.494 | 0.864 / 0.464 |
+| 7B | 0.914 / 0.573 | 0.907 / 0.552 |
+
+**BPB (en / gu, lower better):**
+| Model | bf16 | int4 |
+|---|---|---|
+| 1.5B | 0.874 / 0.951 | 0.930 / 1.008 |
+| 3B | 0.844 / 0.912 | 0.872 / 0.937 |
+| 7B | 0.808 / 0.910 | 0.832 / 0.926 |
+
+---
+
+## 6. Verdict (the answer)
+
+**Memory and latency break first for Gujarati — via token count, not quality.**
+
+- **H1, H2, H3: confirmed.** The ~7–9× token inflation directly produces ~7×
+  per-sentence latency and ~5.6× fewer concurrent Gujarati users.
+- **H4: mixed.** Quantization does **not** specifically punish Gujarati more than
+  English; because Gujarati's baseline is already low (near the 0.25 Belebele floor),
+  it has *less room to fall* — a floor effect.
+- **H5: weakly confirmed.** English calibration hurts Gujarati; calibrate with
+  Gujarati or mixed text.
+
+**The single biggest lever is the tokenizer, not the model size.** An Indic-focused
+tokenizer cuts the inflation from ~7–12× to ~1.2×, which would relax memory,
+latency, and concurrency simultaneously — more than any quantization choice.
+
+---
+
+## Reproduce
 
 ```bash
-# 1. environment (WSL2 for GPU parts)
-bash scripts/01_env_check.sh
-
-# 2. data (needs HF_TOKEN; gated repos need "Agree to access" clicked)
-bash scripts/02_download_data.sh
-
-# 3. Experiment 1 (CPU) + Experiment 2 (arithmetic)
-python src/tokenizers_eval.py
-python src/memory.py
-
-# 4. smoke test — every gate must PASS before any long run (WSL2, ~10 min)
-bash scripts/06_smoke.sh qwen2.5-1.5b
-
-# 5. INT4 calibration sets (Wikipedia en/gu, 128 x 2048 tokens each)
-python src/build_calibration.py
-
-# 6. quantize + quality grid (resumable; skips finished cells)
-QUANTS="bf16 fp8" bash scripts/04_quality_grid.sh qwen2.5-1.5b   # cheap first pass
-bash scripts/04_quality_grid.sh                                  # full grid
-
-# 7. serving per cell (needs the quantized checkpoint from step 6)
-bash scripts/03_serving.sh qwen2.5-7b bf16
-bash scripts/03_serving.sh qwen2.5-7b int4
-bash scripts/03_serving.sh qwen2.5-7b bf16 fp8    # FP8 KV-cache ablation
-
-# 8. calibration-language ablation (H5), then verdicts + report
-bash scripts/05_calibration.sh qwen2.5-7b
+# WSL2, offline; all weights/data cached
+bash scripts/06_smoke.sh qwen2.5-1.5b     # gate: must print ALL GATES PASS
+SKIP_14B=1 bash scripts/launch_master.sh  # overnight grid (resumable)
+bash scripts/run_chrf.sh                  # chrF pass (needs FLORES)
 python src/verdicts.py && python src/decision_table.py && python src/build_report.py
 ```
 
-Naming: serving tags and quality outputs both use `<size>_<quant>` (e.g.
-`qwen2.5-7b_int4`); the decision table joins on that.
+Progress bars (read-only, safe to rerun): `bash scripts/status_bar.sh`,
+`bash scripts/status_chrf.sh`.
 
-## Reproducibility (section 13)
+## Future work (documented, not run)
+Wikipedia calibration sets, FP8 KV-cache ablation (needs nvcc), 14B, RTX 5090.
 
-- Every number traces to a file in `results/raw/` with a manifest in `logs/`.
-- Seeds, prompts, few-shot examples, thresholds, and package versions are in the repo.
-- Tables/figures are always regenerated from `results/raw/` — nothing hand-typed.
-- Failures and dead ends (OOMs, kernel errors, broken quants) are part of the finding
-  and go in `logs/` and the report.
-
-## Secrets
-
-`HF_TOKEN` is read from the environment only. Never commit it. Grab a **Read**
-token from https://huggingface.co/settings/tokens, click "Agree to access" on the
-FLORES/Belebele dataset pages, then set it in your shell (`$env:HF_TOKEN` on
-Windows, `export HF_TOKEN` in WSL).
+## Environment
+RTX 4090 24 GB (sm_89) · WSL2 Ubuntu 26.04 · Python 3.12 · torch 2.14+cu130 ·
+vLLM 0.34.0 · llmcompressor 0.15 · GCC 16.2 (micromamba, no sudo).
