@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit — Final Summary
 
-_Project: `mlse-project` (local: `gujarati-24gb`) · branch `gpu-pipeline-fixes` · GPU: RTX 4090 (24 GB, sm_89)_
+_Project: `mlse-project` (local: `gujarati-24gb`) · branch `master` · GPU: RTX 4090 (24 GB, sm_89)_
 
 ---
 
@@ -159,6 +159,8 @@ is largely **fixable at the tokenizer level** (Indic tokenizer ≈ 1.2× instead
 
 ## 7. What is future work (not run)
 
+- **Human check of chrF++** — blind rating sheet ready (`results/tables/rating_sheet.csv`, 40 sentences × 3 models); rate 1–5 and report Spearman ρ vs sentence chrF.
+- **Error bars on figures** — H4/H5 verdicts already use paired-bootstrap CIs; figures 03/04 show point estimates; latency had only 1–2 repeats per level.
 - **Larger calibration sets** (Wikipedia, ~262k-token budget) → re-quantize INT4, rerun INT4 + H5.
 - **FP8 KV-cache ablation** — needs a CUDA toolkit (nvcc) or newer vLLM; script ready (`scripts/retry_kvfp8.sh`).
 - **14B model** — quantize via GPU/CPU split or a second machine (bf16 doesn't fit 24 GB).

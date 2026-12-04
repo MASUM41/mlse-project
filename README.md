@@ -1,6 +1,6 @@
 # Gujarati vs English under a 24 GB GPU limit
 
-**Repo:** `MASUM41/mlse-project` (branch `gpu-pipeline-fixes`)
+**Repo:** `MASUM41/mlse-project` (branch `master`)
 **Hardware:** one RTX 4090 (24 GB, sm_89), WSL2 Ubuntu, vLLM 0.34, llmcompressor.
 
 > Nothing is trained or fine-tuned. Pretrained models are downloaded, quantized
@@ -174,18 +174,43 @@ latency, and concurrency simultaneously — more than any quantization choice.
 ## Reproduce
 
 ```bash
-# WSL2, offline; all weights/data cached
+git clone https://github.com/MASUM41/mlse-project.git
+```
+
+Everything needed to check the results is committed: `results/raw/` (12 quality
+JSONs with BPB/Belebele/chrF, 54 serving CSVs), `results/tables/`, `report/`,
+`figures/`.
+
+**CPU-only quick check (no GPU, ~5 min):**
+
+```bash
+python src/tokenizers_eval.py --data-dir data/processed/belebele_flores --tag belebele_flores
+python src/verdicts.py        # prints H1/H2 verdicts from the tables
+```
+
+**Full GPU rerun (WSL2, offline, weights cached):**
+
+```bash
 bash scripts/06_smoke.sh qwen2.5-1.5b     # gate: must print ALL GATES PASS
 SKIP_14B=1 bash scripts/launch_master.sh  # overnight grid (resumable)
-bash scripts/run_chrf.sh                  # chrF pass (needs FLORES)
+bash scripts/run_chrf.sh                  # chrF pass (needs FLORES access)
 python src/verdicts.py && python src/decision_table.py && python src/build_report.py
+python scripts/analysis_figures.py        # latency + quality-vs-quant figures
 ```
 
 Progress bars (read-only, safe to rerun): `bash scripts/status_bar.sh`,
 `bash scripts/status_chrf.sh`.
 
-## Future work (documented, not run)
-Wikipedia calibration sets, FP8 KV-cache ablation (needs nvcc), 14B, RTX 5090.
+## Future work & limitations (documented, not run)
+- **chrF++ not yet checked against human judgement.** The blind rating sheet is
+  ready (`results/tables/rating_sheet.csv`: 40 FLORES sentences × 3 models, A/B/C
+  hidden; chrF per item in `results/tables/rating_chrf_scores.csv`). Next step:
+  two Gujarati speakers rate 1–5, then report Spearman ρ against sentence chrF.
+- **Error bars on figures.** Quality verdicts (H4/H5) use paired-bootstrap 95% CIs
+  (`results/tables/hypotheses_verdict_detail.json`), but figures 03/04 plot point
+  estimates only. Latency used 2 repeats (c ≤ 32) and 1 repeat (c ≥ 64); more
+  repeats would give latency error bars.
+- Wikipedia calibration sets, FP8 KV-cache ablation (needs nvcc), 14B, RTX 5090.
 
 ## Environment
 RTX 4090 24 GB (sm_89) · WSL2 Ubuntu 26.04 · Python 3.12 · torch 2.14+cu130 ·
