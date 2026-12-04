@@ -173,12 +173,33 @@ latency, and concurrency simultaneously — more than any quantization choice.
 
 ## Reproduce
 
+**Clone the right branch.** GitHub's default branch is `master` (an early,
+results-less snapshot). All experiments, results and reports live on
+`gpu-pipeline-fixes`:
+
 ```bash
-# WSL2, offline; all weights/data cached
+git clone -b gpu-pipeline-fixes https://github.com/MASUM41/mlse-project.git
+```
+
+Everything needed to check the results is committed: `results/raw/` (12 quality
+JSONs with BPB/Belebele/chrF, 54 serving CSVs), `results/tables/`, `report/`,
+`figures/`.
+
+**CPU-only quick check (no GPU, ~5 min):**
+
+```bash
+python src/tokenizers_eval.py --data-dir data/processed/belebele_flores --tag belebele_flores
+python src/verdicts.py        # prints H1/H2 verdicts from the tables
+```
+
+**Full GPU rerun (WSL2, offline, weights cached):**
+
+```bash
 bash scripts/06_smoke.sh qwen2.5-1.5b     # gate: must print ALL GATES PASS
 SKIP_14B=1 bash scripts/launch_master.sh  # overnight grid (resumable)
-bash scripts/run_chrf.sh                  # chrF pass (needs FLORES)
+bash scripts/run_chrf.sh                  # chrF pass (needs FLORES access)
 python src/verdicts.py && python src/decision_table.py && python src/build_report.py
+python scripts/analysis_figures.py        # latency + quality-vs-quant figures
 ```
 
 Progress bars (read-only, safe to rerun): `bash scripts/status_bar.sh`,
