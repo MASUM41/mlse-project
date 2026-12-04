@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-ROOT = Path("/mnt/c/Users/masum/gujarati-24gb")
+ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "results" / "raw"
 FIG = ROOT / "figures"
 FIG.mkdir(parents=True, exist_ok=True)

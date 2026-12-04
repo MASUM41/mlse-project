@@ -55,7 +55,7 @@ hypotheses** (H1–H5) whose pass/fail rules were frozen in `configs/thresholds.
 
 | Exp | What | Runs |
 |---|---|---|
-| **E1 Tokenizer inflation** | tokens/sentence gu vs en, 8 tokenizers | ~3,900 sentence pairs |
+| **E1 Tokenizer inflation** | tokens/sentence gu vs en, 8 tokenizers | 488 FLORES passages × 8 tokenizers (+ 2,000 OPUS-100 sentences) |
 | **E2 Memory model** | KV bytes/token → predicted concurrency per (size, quant, lang) | 32 configs |
 | **E3 Serving benchmark** | TTFT/TPOT/e2e/throughput, concurrency sweep, natural + length-matched, 2 directions | 54 CSVs (bf16, fp8, int4 × 3 sizes) |
 | **E4 Quality grid** | BPB (bits/byte), Belebele accuracy, chrF++ (en↔gu) per (size, quant) | 12 cells |
@@ -70,13 +70,13 @@ Gujarati costs **6.9–12.4×** the tokens of English (median **8.69×**), with 
 
 | Tokenizer | Median gu/en ratio | Note |
 |---|---|---|
-| IndicBERT-v2 | **1.19×** | best for Gujarati |
-| Sarvam (Indic) | 1.22× | |
+| IndicBERT-v2 | 1.19× | fails round-trip on all 488 passages (lossy) → excluded |
+| Sarvam (Indic) | **1.22×** | best lossless tokenizer for Gujarati |
 | XLM-RoBERTa | 1.42× | |
 | **Qwen2.5** (our family) | **6.88×** | the cost we actually pay |
 | Mistral | 8.69× | |
 | Phi-3 | 10.01× | |
-| GPT-2 (byte-level) | **12.36×** | ~87% of gu tokens are byte fragments |
+| GPT-2 (byte-level) | **12.36×** | ~93% of gu tokens are byte fragments (Qwen: 86%) |
 
 **Practical takeaway:** an Indic tokenizer nearly erases the gap (1.2× vs 12×).
 
