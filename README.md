@@ -207,8 +207,6 @@ because chrF wasn't run on these checkpoints.
 
 ### 1. The token tax comes from the tokenizer
 
-![Token inflation per tokenizer](figures/01_token_inflation_belebele_flores.png)
-
 `r = tokens(gu) / tokens(en)`
 
 | Tokenizer | Qwen2.5 (ours) | Sarvam |
@@ -218,9 +216,6 @@ because chrF wasn't run on these checkpoints.
 **Why:** Qwen encodes 86% of Gujarati as raw byte pieces, and Sarvam only 3%.
 
 ### 2. Gujarati breaks latency and memory, because of token count
-
-![Latency and throughput vs concurrency](figures/03_latency_concurrency.png)
-<sub>"gu" = Gujarati output (en→gu), "en" = English output (gu→en). Same source sentences.</sub>
 
 ```
 latency ratio ≈ token ratio:  6.23 ≈ 6.52   (7B bf16)
@@ -240,9 +235,6 @@ KV per request:               34 MB (gu) vs 6 MB (en) = 5.6×
 Each request also holds more KV cache.
 
 ### 3. Quantization doesn't single out Gujarati
-
-![Quality vs quantization level](figures/04_quality_vs_quant.png)
-<sub>chrF++ "en" = gu→en, "gu" = en→gu. Belebele and BPB: language of the passage.</sub>
 
 `d = (m_bf16 − m_quant) / m_bf16`
 
@@ -290,8 +282,6 @@ pip install -r requirements.txt
 python src/verdicts.py            # recomputes H1–H5 verdicts + bootstrap CIs from results/raw
 ```
 
-Optional: `python scripts/analysis_figures.py` redraws figures 03/04 from the same data.
-
 <details>
 <summary>Full GPU rerun (WSL2, offline, weights cached, ~1 night)</summary>
 
@@ -313,8 +303,8 @@ Tokenizers only (CPU): `python src/tokenizers_eval.py --data-dir data/processed/
   ([`results/tables/rating_sheet.csv`](results/tables/rating_sheet.csv): 40 FLORES sentences × 3 models, labels hidden;
   per-item chrF in [`rating_chrf_scores.csv`](results/tables/rating_chrf_scores.csv)). Next: two Gujarati speakers rate 1–5,
   then report Spearman ρ against sentence chrF.
-- **Error bars on figures.** H4/H5 verdicts use paired-bootstrap 95% CIs, but figures 03/04 show point estimates.
-  Latency had 1–2 repeats per level, not the planned 3.
+- **Error bars on latency.** H4/H5 verdicts use paired-bootstrap 95% CIs, but latency numbers are point estimates
+  from 1–2 repeats per level, not the planned 3.
 - **H2's predicted rule can't fail.** It is the token ratio passed through arithmetic. Measured preemption onset is the real evidence.
 - **H3 uses only requests that stopped on their own;** runaways are reported separately (26–62% en→gu).
 - **H5 is weak, and its metric changed.** The pre-registered H5 metric was Gujarati chrF, but chrF wasn't run on the
