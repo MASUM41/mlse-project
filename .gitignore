@@ -2,9 +2,10 @@
 data/raw/
 data/processed/
 
-# results — regenerated from raw; keep raw/ append-only locally
-results/raw/
+# results: aggregated raw outputs ARE committed for reproducibility;
+# only per-request dumps and logs stay local
 logs/
+results/raw/*_requests.jsonl
 
 # model checkpoints
 models/

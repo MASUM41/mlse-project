@@ -1,0 +1,2 @@
+status,predicted_kv_tokens,measured_kv_tokens,rel_error,kv_cache_tokens,max_concurrency_for_tokens,max_concurrency_x,model,quant,budget_gb,activation_gb,machine,latency_reportable
+PASS,543094.1779947918,524288,0.0358699378867946,524288,4096,128.0,qwen2.5-3b,int4,23.1814987776,1.5,A,True

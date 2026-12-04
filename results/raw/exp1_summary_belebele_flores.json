@@ -1,0 +1,90 @@
+[
+  {
+    "tokenizer": "qwen2.5",
+    "vocab_size": 151643,
+    "n_sentences": 488,
+    "ratio_mean": 7.2516873117346385,
+    "ratio_median": 6.877713874910137,
+    "ratio_p5": 3.477591706539075,
+    "ratio_p95": 13.200878787878787,
+    "byte_fallback_mean": 0.85827390220679,
+    "roundtrip_failures": 0
+  },
+  {
+    "tokenizer": "mistral",
+    "vocab_size": 32768,
+    "n_sentences": 488,
+    "ratio_mean": 9.238333021410266,
+    "ratio_median": 8.6893429225237,
+    "ratio_p5": 4.470430107526882,
+    "ratio_p95": 16.633019406392688,
+    "byte_fallback_mean": 0.8448271226760096,
+    "roundtrip_failures": 0
+  },
+  {
+    "tokenizer": "sarvam",
+    "vocab_size": 68096,
+    "n_sentences": 488,
+    "ratio_mean": 1.2941288125404962,
+    "ratio_median": 1.2201426024955437,
+    "ratio_p5": 0.631986531986532,
+    "ratio_p95": 2.387862137862138,
+    "byte_fallback_mean": 0.029907551738485687,
+    "roundtrip_failures": 0
+  },
+  {
+    "tokenizer": "gpt2-bytelvl",
+    "vocab_size": 50257,
+    "n_sentences": 488,
+    "ratio_mean": 13.053988614680973,
+    "ratio_median": 12.361706751666183,
+    "ratio_p5": 6.214108830237863,
+    "ratio_p95": 24.05565393372122,
+    "byte_fallback_mean": 0.9281713652566226,
+    "roundtrip_failures": 0
+  },
+  {
+    "tokenizer": "xlm-roberta",
+    "vocab_size": 250002,
+    "n_sentences": 488,
+    "ratio_mean": 1.51831761091595,
+    "ratio_median": 1.4190925353716053,
+    "ratio_p5": 0.7569654213036566,
+    "ratio_p95": 2.75135294117647,
+    "byte_fallback_mean": 0.023380786384141795,
+    "roundtrip_failures": 105
+  },
+  {
+    "tokenizer": "bert-multilingual",
+    "vocab_size": 119547,
+    "n_sentences": 488,
+    "ratio_mean": 2.5441547113252363,
+    "ratio_median": 2.362324929971989,
+    "ratio_p5": 1.2511986301369862,
+    "ratio_p95": 4.584999999999999,
+    "byte_fallback_mean": 0.0,
+    "roundtrip_failures": 352
+  },
+  {
+    "tokenizer": "indicbert-v2",
+    "vocab_size": 250000,
+    "n_sentences": 488,
+    "ratio_mean": 1.247235270974654,
+    "ratio_median": 1.1861900985612326,
+    "ratio_p5": 0.6074689348129444,
+    "ratio_p95": 2.1940243902439023,
+    "byte_fallback_mean": 0.0,
+    "roundtrip_failures": 488
+  },
+  {
+    "tokenizer": "phi3",
+    "vocab_size": 32000,
+    "n_sentences": 488,
+    "ratio_mean": 10.65043433639548,
+    "ratio_median": 10.005952380952381,
+    "ratio_p5": 5.02346480679814,
+    "ratio_p95": 19.03333333333333,
+    "byte_fallback_mean": 0.9526311563165962,
+    "roundtrip_failures": 0
+  }
+]
