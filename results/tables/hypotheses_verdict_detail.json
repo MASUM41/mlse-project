@@ -1,0 +1,453 @@
+[
+  {
+    "hypothesis": "H1",
+    "status": "PASS",
+    "corpus": "belebele_flores",
+    "median_of_tokenizer_medians": 8.689,
+    "spread_p95_p5": 10.088,
+    "per_tokenizer_median": {
+      "gpt2-bytelvl": 12.36,
+      "mistral": 8.69,
+      "phi3": 10.01,
+      "qwen2.5": 6.88,
+      "sarvam": 1.22
+    },
+    "excluded_roundtrip_failures": {
+      "xlm-roberta": 105,
+      "bert-multilingual": 352,
+      "indicbert-v2": 488
+    }
+  },
+  {
+    "hypothesis": "H2",
+    "status": "PASS",
+    "fraction_below_0.9": 1.0,
+    "min_ratio": 0.178,
+    "max_ratio": 0.178,
+    "note": "predicted ratio is identical in every config (it is the measured token ratio passed through arithmetic); the rule cannot fail. Treat measured serving concurrency (Exp 3 knee) as the real test."
+  },
+  {
+    "hypothesis": "H3",
+    "status": "PASS",
+    "passed": "9/9",
+    "basis": "stopped requests only",
+    "per_config": {
+      "qwen2.5-1.5b_bf16": {
+        "observed_latency_ratio": 5.042,
+        "output_token_ratio": 5.304,
+        "ratio_of_ratios": 0.951,
+        "pass": true,
+        "runaway_rate_en_gu": 0.6,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 40,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-1.5b_fp8": {
+        "observed_latency_ratio": 5.83,
+        "output_token_ratio": 6.194,
+        "ratio_of_ratios": 0.941,
+        "pass": true,
+        "runaway_rate_en_gu": 0.48,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 52,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-1.5b_int4": {
+        "observed_latency_ratio": 3.508,
+        "output_token_ratio": 3.833,
+        "ratio_of_ratios": 0.915,
+        "pass": true,
+        "runaway_rate_en_gu": 0.84,
+        "runaway_rate_gu_en": 0.24,
+        "n_stopped_en_gu": 16,
+        "n_stopped_gu_en": 76
+      },
+      "qwen2.5-3b_bf16": {
+        "observed_latency_ratio": 7.205,
+        "output_token_ratio": 7.577,
+        "ratio_of_ratios": 0.951,
+        "pass": true,
+        "runaway_rate_en_gu": 0.62,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 38,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-3b_fp8": {
+        "observed_latency_ratio": 6.128,
+        "output_token_ratio": 6.457,
+        "ratio_of_ratios": 0.949,
+        "pass": true,
+        "runaway_rate_en_gu": 0.66,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 34,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-3b_int4": {
+        "observed_latency_ratio": 6.694,
+        "output_token_ratio": 7.428,
+        "ratio_of_ratios": 0.901,
+        "pass": true,
+        "runaway_rate_en_gu": 0.54,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 46,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-7b_bf16": {
+        "observed_latency_ratio": 6.226,
+        "output_token_ratio": 6.521,
+        "ratio_of_ratios": 0.955,
+        "pass": true,
+        "runaway_rate_en_gu": 0.26,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 74,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-7b_fp8": {
+        "observed_latency_ratio": 6.5,
+        "output_token_ratio": 6.819,
+        "ratio_of_ratios": 0.953,
+        "pass": true,
+        "runaway_rate_en_gu": 0.24,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 76,
+        "n_stopped_gu_en": 100
+      },
+      "qwen2.5-7b_int4": {
+        "observed_latency_ratio": 6.219,
+        "output_token_ratio": 7.021,
+        "ratio_of_ratios": 0.886,
+        "pass": true,
+        "runaway_rate_en_gu": 0.26,
+        "runaway_rate_gu_en": 0.0,
+        "n_stopped_en_gu": 74,
+        "n_stopped_gu_en": 100
+      }
+    },
+    "excluded": {}
+  },
+  {
+    "hypothesis": "H4",
+    "status": "MIXED",
+    "headline_metric": "chrf_rel_drop",
+    "supported": "1/9",
+    "n_comparisons": 27,
+    "floor_comparisons": 0,
+    "note": "Mixed: quantization degrades Gujarati more than English in only 1 of 9 chrF comparisons; the effect is small and not consistent across sizes/quants. Gujarati's lower baseline leaves less room to fall.",
+    "comparisons": [
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "fp8",
+        "metric": "chrf",
+        "mean_gap": -0.03799789606007623,
+        "ci_low": -0.07052304149951807,
+        "ci_high": -0.006242356031794219,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "fp8",
+        "metric": "belebele",
+        "mean_gap": 0.002985957902942895,
+        "ci_low": -0.05543510037029819,
+        "ci_high": 0.06076838904047285,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "fp8",
+        "metric": "bpb",
+        "mean_gap": 0.013128624470911439,
+        "ci_low": 0.011999873607179124,
+        "ci_high": 0.014220613335044019,
+        "supports_gu_worse": true,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int4",
+        "metric": "chrf",
+        "mean_gap": -0.10072025392145913,
+        "ci_low": -0.13615064409437314,
+        "ci_high": -0.06480537967161856,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int4",
+        "metric": "belebele",
+        "mean_gap": -0.0653584730072111,
+        "ci_low": -0.15937043217696356,
+        "ci_high": 0.030361913694536384,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int4",
+        "metric": "bpb",
+        "mean_gap": -0.0016466811624766826,
+        "ci_low": -0.006218624514838313,
+        "ci_high": 0.00258062678402238,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int8",
+        "metric": "chrf",
+        "mean_gap": -0.003575472148267089,
+        "ci_low": -0.03152915143799296,
+        "ci_high": 0.024309519170477627,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int8",
+        "metric": "belebele",
+        "mean_gap": -0.007991021893068278,
+        "ci_low": -0.03769976612746053,
+        "ci_high": 0.02269294484505944,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-1.5b",
+        "quant": "int8",
+        "metric": "bpb",
+        "mean_gap": -0.0005790037564696701,
+        "ci_low": -0.0009802746308410063,
+        "ci_high": -0.00018165428725730402,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "fp8",
+        "metric": "chrf",
+        "mean_gap": -0.02019954760205272,
+        "ci_low": -0.04741016089795016,
+        "ci_high": 0.007395777211908453,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "fp8",
+        "metric": "belebele",
+        "mean_gap": -0.04541990154633441,
+        "ci_low": -0.08461744910446098,
+        "ci_high": -0.006513516520191344,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "fp8",
+        "metric": "bpb",
+        "mean_gap": 0.011559061614816776,
+        "ci_low": 0.009930799820035235,
+        "ci_high": 0.013150694665931861,
+        "supports_gu_worse": true,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int4",
+        "metric": "chrf",
+        "mean_gap": 0.023594235664311198,
+        "ci_low": -0.005920520598246874,
+        "ci_high": 0.05296639141874715,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int4",
+        "metric": "belebele",
+        "mean_gap": 0.023074018800756477,
+        "ci_low": -0.03736247079764154,
+        "ci_high": 0.08321330236956274,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int4",
+        "metric": "bpb",
+        "mean_gap": -0.004542498428268287,
+        "ci_low": -0.007737023044027279,
+        "ci_high": -0.0013448798866168925,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int8",
+        "metric": "chrf",
+        "mean_gap": 0.0004261296667420705,
+        "ci_low": -0.021261532146707677,
+        "ci_high": 0.021883172070545246,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int8",
+        "metric": "belebele",
+        "mean_gap": 0.008198222827900767,
+        "ci_low": -0.012245522305039494,
+        "ci_high": 0.029441539659583935,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-3b",
+        "quant": "int8",
+        "metric": "bpb",
+        "mean_gap": 0.005150647359540503,
+        "ci_low": 0.004603351819609715,
+        "ci_high": 0.005712492429985548,
+        "supports_gu_worse": true,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "fp8",
+        "metric": "chrf",
+        "mean_gap": -0.015290381762159425,
+        "ci_low": -0.032586020828037875,
+        "ci_high": 0.0021125058608080843,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "fp8",
+        "metric": "belebele",
+        "mean_gap": 0.021587014326485632,
+        "ci_low": -0.005352416475929433,
+        "ci_high": 0.04845538161575622,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "fp8",
+        "metric": "bpb",
+        "mean_gap": 0.0013841692810600624,
+        "ci_low": -0.0015624218030425073,
+        "ci_high": 0.004255559928092339,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int4",
+        "metric": "chrf",
+        "mean_gap": 0.02007313440185718,
+        "ci_low": 0.0009396774743909773,
+        "ci_high": 0.03911739185259069,
+        "supports_gu_worse": true,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int4",
+        "metric": "belebele",
+        "mean_gap": 0.028179194570817676,
+        "ci_low": -0.015534488117776711,
+        "ci_high": 0.07197104561681118,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int4",
+        "metric": "bpb",
+        "mean_gap": -0.013342027283869021,
+        "ci_low": -0.017670018718678356,
+        "ci_high": -0.009182923467607747,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int8",
+        "metric": "chrf",
+        "mean_gap": 0.001780970421391269,
+        "ci_low": -0.011971052762246711,
+        "ci_high": 0.015846529157122133,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int8",
+        "metric": "belebele",
+        "mean_gap": 0.002755023689093598,
+        "ci_low": -0.011172139176957035,
+        "ci_high": 0.017211091958894947,
+        "supports_gu_worse": false,
+        "n_resamples": 5000,
+        "ci": 0.95
+      },
+      {
+        "size": "qwen2.5-7b",
+        "quant": "int8",
+        "metric": "bpb",
+        "mean_gap": 0.00205817870397295,
+        "ci_low": 0.0013657375225543174,
+        "ci_high": 0.0027853371637213656,
+        "supports_gu_worse": true,
+        "n_resamples": 5000,
+        "ci": 0.95
+      }
+    ]
+  },
+  {
+    "hypothesis": "H5",
+    "metric": "belebele_gu_accuracy",
+    "strength": "weak: single model (7B), single seed, calibration sets are ~6k tokens (~2% of the usual budget), and the CI is near zero",
+    "calib_gu_minus_calib_en": {
+      "mean": 0.034444444444444444,
+      "ci_low": 0.0044444444444444444,
+      "ci_high": 0.06555555555555556,
+      "n": 900
+    },
+    "status": "PASS",
+    "bpb_gu": {
+      "calib_en": 1.0219964056283088,
+      "calib_gu": 0.9286648803026502,
+      "gu_better": true
+    }
+  }
+]

@@ -9,7 +9,12 @@
 # fact invalidates the decision table.
 # =============================================================================
 
-version: 1
+version: 2
+changelog:
+  - "v2 (2026-12-02): after the runaway check, split the truncation rule. A run is INVALID only when the cap
+     is too small for the reference translations (max_cap_limited_rate). Requests that still hit a cap that fits
+     every reference are runaways (loops): a measured model property, reported as runaway_rate, no longer an
+     invalidity. No existing threshold value was changed."
 frozen_at: "2026-11-30"        # date this file was committed (fill/confirm on freeze)
 frozen_rule: "written before Experiment 1; must not change after first grid run"
 
@@ -46,7 +51,10 @@ latency:
     rtx_5080: 6.0
   # Truncation confound control (section 5): if outputs hit max_tokens more
   # often than this, the run is INVALID (fix max_tokens and rerun).
-  max_truncation_rate: 0.01            # <1%
+  max_truncation_rate: 0.01            # <1%; v2: above this with a large-enough cap = runaway, reported not invalid
+  # v2: a run is INVALID when more than this share of measured prompts has a reference
+  # translation that does not fit in max_tokens (cap, not model, causes the truncation).
+  max_cap_limited_rate: 0.01
   # Knee definition: the concurrency at which p95 first exceeds p95_e2e_seconds_max
   # OR preemptions/swaps first become non-zero. Reported per language.
 

@@ -1,0 +1,3 @@
+tag,direction,max_tokens,n,stopped_pct,loop_pct,cap_too_small_pct,wrong_language_pct,overlong_pct,refs_over_cap_pct,stopped_out_over_ref_median,mean_out_tokens,mean_ref_tokens,mean_e2e_s,mean_e2e_stopped_s
+runaway_qwen2.5-7b_bf16_cap2048,en->gu,2048,50,74.0,26.0,0.0,0.0,0.0,0.0,1.05,1003.0,689.9,15.857,10.05
+runaway_qwen2.5-7b_bf16_cap768,en->gu,768,50,54.0,20.0,20.0,0.0,6.0,36.0,1.05,630.1,689.9,9.955,8.104

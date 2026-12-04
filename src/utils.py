@@ -217,6 +217,14 @@ def write_raw_json(name: str, obj: Any) -> Path:
     return path
 
 
+def best_corpus_tag() -> str:
+    """Preferred Exp 1 corpus: canonical FLORES > Belebele FLORES passages > OPUS-100."""
+    for tag in ("flores", "belebele_flores", "opus100"):
+        if (RAW_DIR / f"tokenizers_{tag}.csv").exists():
+            return tag
+    return "flores"
+
+
 # ---------------------------------------------------------------------------
 # Misc helpers
 # ---------------------------------------------------------------------------

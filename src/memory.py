@@ -68,20 +68,53 @@ def predicted_concurrency(
     n_prompt_tok: int,
     n_output_tok: int,
     activation_overhead_gb: float = 1.5,
+    max_num_seqs: int | None = None,
 ) -> dict:
+    """KV-limited concurrency, clamped to what the scheduler can actually run.
+
+    `max_concurrency_kv` is the memory-only number; `max_concurrency` is capped
+    by vLLM's max_num_seqs, and 0 when the weights do not fit at all.
+    `binding` says which limit wins: weights | kv | scheduler.
+    """
     budget = budget_gb * 1e9
     w = weights_bytes(params_b, quant)
     kv_pool = budget - w - activation_overhead_gb * 1e9
+    fits = kv_pool > 0
     kv_req = kv_per_tok * (n_prompt_tok + n_output_tok)
-    max_conc = kv_pool / kv_req if kv_req > 0 else float("inf")
+    kv_conc = (kv_pool / kv_req) if (fits and kv_req > 0) else 0.0
+    conc = kv_conc if max_num_seqs is None else min(kv_conc, max_num_seqs)
+    if not fits:
+        binding = "weights"
+    elif max_num_seqs is not None and kv_conc >= max_num_seqs:
+        binding = "scheduler"
+    else:
+        binding = "kv"
     return {
         "weights_gb": w / 1e9,
         "kv_pool_gb": max(kv_pool, 0) / 1e9,
         "kv_pool_tokens": max(kv_pool, 0) / kv_per_tok if kv_per_tok else 0,
         "kv_per_request_bytes": kv_req,
-        "max_concurrency": max_conc,
-        "fits": kv_pool > 0,
+        "max_concurrency_kv": kv_conc,
+        "max_concurrency": conc,
+        "fits": fits,
+        "binding": binding,
     }
+
+
+def budget_gb_for(vram_gib: float, gpu_memory_utilization: float) -> float:
+    """vLLM budgets total device memory (GiB) x utilization; return decimal GB."""
+    return vram_gib * (1024 ** 3) * gpu_memory_utilization / 1e9
+
+
+def validate_against_vllm(predicted_kv_tokens: float, log_text: str, tolerance: float) -> dict:
+    """Sanity 10.3: predicted KV pool (tokens) vs vLLM's printed value."""
+    parsed = parse_vllm_log(log_text)
+    measured = parsed.get("kv_cache_tokens")
+    if not measured:
+        return {"status": "NO_LOG_LINE", **parsed}
+    err = (predicted_kv_tokens - measured) / measured
+    return {"status": "PASS" if abs(err) <= tolerance else "FAIL", "predicted_kv_tokens": predicted_kv_tokens,
+            "measured_kv_tokens": measured, "rel_error": err, **parsed}
 
 
 # vLLM startup log lines (CHECK wording in your version):
@@ -154,14 +187,27 @@ def main() -> None:
     ap.add_argument("--lang-tokens", default=None, help="json {en:{prompt,out},gu:{prompt,out}}")
     ap.add_argument("--log", default=None, help="vLLM log file to parse for validation")
     ap.add_argument("--tokenizer", default="qwen2.5", help="tokenizer for measured lengths")
-    ap.add_argument("--corpus-tag", default="opus100", help="Exp 1 tag to read")
-    ap.add_argument("--vram-gb", type=float, default=None, help="override budget (e.g. 32 for 5090)")
+    ap.add_argument("--corpus-tag", default=None, help="Exp 1 tag to read")
+    ap.add_argument("--vram-gib", type=float, default=None,
+                    help="total device memory in GiB (default: nvidia-smi, else config vram_gb)")
+    ap.add_argument("--activation-gb", type=float, default=1.5,
+                    help="non-KV runtime overhead (activations, CUDA graphs); calibrate with --log")
+    ap.add_argument("--validate-model", default=None, help="grid id whose vLLM --log to validate, e.g. qwen2.5-7b")
+    ap.add_argument("--validate-quant", default="bf16")
     args = ap.parse_args()
 
     exp_cfg = load_config("experiments")
     models_cfg = load_yaml(SRC.parent / "configs" / "models.yaml")
-    vram = args.vram_gb if args.vram_gb else exp_cfg["gpus"]["rtx_4090"]["vram_gb"]
-    budget_gb = vram * exp_cfg["serving"]["vllm"]["gpu_memory_utilization"]
+    vcfg = exp_cfg["serving"]["vllm"]
+    vram = args.vram_gib
+    if vram is None:
+        from utils import gpu_info
+
+        g = gpu_info()
+        vram = (g[0]["memory_total_mib"] / 1024) if g and g[0].get("memory_total_mib") else exp_cfg["gpus"]["rtx_4090"]["vram_gb"]
+    budget_gb = budget_gb_for(vram, vcfg["gpu_memory_utilization"])
+    max_num_seqs = vcfg.get("max_num_seqs")
+    print(f"budget: {vram:.2f} GiB x {vcfg['gpu_memory_utilization']} = {budget_gb:.2f} GB, max_num_seqs={max_num_seqs}")
 
     # Measured workload lengths (from Exp 1). Fall back to placeholder if missing.
     if args.lang_tokens:
@@ -169,6 +215,10 @@ def main() -> None:
         length_source = "explicit"
     else:
         try:
+            if args.corpus_tag is None:
+                from utils import best_corpus_tag
+
+                args.corpus_tag = best_corpus_tag()
             measured = measured_token_lengths(args.corpus_tag, args.tokenizer)
             lengths = build_lengths(measured)
             length_source = f"measured:{args.corpus_tag}/{args.tokenizer}"
@@ -190,7 +240,8 @@ def main() -> None:
         for quant in ["bf16", "fp8", "int8", "int4"]:
             for lang, L in lengths.items():
                 res = predicted_concurrency(
-                    budget_gb, m["params_b"], quant, kv_tok, L["prompt"], L["out"]
+                    budget_gb, m["params_b"], quant, kv_tok, L["prompt"], L["out"],
+                    activation_overhead_gb=args.activation_gb, max_num_seqs=max_num_seqs,
                 )
                 rows.append(
                     {
@@ -214,8 +265,17 @@ def main() -> None:
     write_manifest("exp2_memory", man)
 
     if args.log:
-        parsed = parse_vllm_log(Path(args.log).read_text(encoding="utf-8", errors="ignore"))
-        print("parsed vLLM KV info:", parsed)
+        text = Path(args.log).read_text(encoding="utf-8", errors="ignore")
+        tol = load_config("thresholds")["memory"]["memory_model_tolerance"]
+        hit = [r for r in rows if r["model"] == args.validate_model and r["quant"] == args.validate_quant]
+        if hit:
+            v = validate_against_vllm(hit[0]["kv_pool_tokens"], text, tol)
+            v.update(model=args.validate_model, quant=args.validate_quant, budget_gb=budget_gb,
+                     activation_gb=args.activation_gb)
+            print("KV validation:", v)
+            write_raw_csv(f"memory_validation_{args.validate_model}_{args.validate_quant}", [v])
+        else:
+            print("parsed vLLM KV info:", parse_vllm_log(text), "(pass --validate-model to compare)")
 
     print(f"wrote results/raw/memory_model.csv ({len(rows)} rows)")
 

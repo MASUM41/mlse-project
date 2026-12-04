@@ -18,41 +18,45 @@ version: 1
 # -----------------------------------------------------------------------------
 primary_family: qwen2.5
 
-grid_sizes:            # 4 sizes enter the quality grid
+# Active grid: 3 sizes that fit the 24 GB budget at bf16.
+# (14B was dropped from scope -> future work; see report "Future work".)
+grid_sizes:
   - qwen2.5-1.5b
   - qwen2.5-3b
   - qwen2.5-7b
-  - qwen2.5-14b
 
-smoke_test_model: qwen2.5-0.5b   # end-to-end harness validation only
+smoke_test_model: qwen2.5-1.5b   # end-to-end harness validation (instruct)
 
+# NOTE: use INSTRUCT variants. Base models do not follow translation
+# instructions (they ramble -> ~100% truncation); instruct is the realistic
+# serving scenario (section 10.1: "smallest size isn't garbage").
 models:
   qwen2.5-0.5b:
-    hf_id: "Qwen/Qwen2.5-0.5B"
+    hf_id: "Qwen/Qwen2.5-0.5B-Instruct"
     family: qwen2.5
     params_b: 0.49
     role: smoke
   qwen2.5-1.5b:
-    hf_id: "Qwen/Qwen2.5-1.5B"
+    hf_id: "Qwen/Qwen2.5-1.5B-Instruct"
     family: qwen2.5
     params_b: 1.54
     role: grid
   qwen2.5-3b:
-    hf_id: "Qwen/Qwen2.5-3B"
+    hf_id: "Qwen/Qwen2.5-3B-Instruct"
     family: qwen2.5
     params_b: 3.09
     role: grid
   qwen2.5-7b:
-    hf_id: "Qwen/Qwen2.5-7B"
+    hf_id: "Qwen/Qwen2.5-7B-Instruct"
     family: qwen2.5
     params_b: 7.62
     role: grid
   qwen2.5-14b:
-    hf_id: "Qwen/Qwen2.5-14B"
+    hf_id: "Qwen/Qwen2.5-14B-Instruct"
     family: qwen2.5
     params_b: 14.77
-    role: grid
-    note: "bf16 ~29.5 GB > 24 GB -> forced to quantize (planned finding)"
+    role: future
+    note: "future work: bf16 ~29.5 GB > 24 GB budget; quantization risked RAM (29.5 GB load vs 31 GB WSL cap). Not run."
 
 # -----------------------------------------------------------------------------
 # Exp 1 tokenizer survey. `hf_id` is the tokenizer repo (may differ from model).
